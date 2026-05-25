@@ -74,32 +74,21 @@ namespace SmartEnergyApp
                         applianceCount = Convert.ToInt32(cmd.ExecuteScalar());
                     }
 
-                    using (MySqlCommand cmd = new MySqlCommand(unitsQuery, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@userId", _userId);
-                        using (MySqlDataReader res = cmd.ExecuteReader())
-                        {
-                            if (res.Read())
-                            {
-                                decimal totalUnits = Convert.ToDecimal(res["total_units_consumed"]);
-                                lblTotalUnits.Text = totalUnits.ToString("0.##") + " kWh";
-                                
-                                // Dynamically calculate bill using new progressive tiers
-                                decimal estimatedBill = TariffCalculator.CalculateBill(totalUnits);
-                                lblEstimatedBill.Text = "Rs. " + estimatedBill.ToString("0.##");
+                    lblTotalUnits.Text = totalUnits.ToString("0.##") + " kWh";
+                    
+                    // Dynamically calculate bill using new progressive tiers
+                    decimal estimatedBill = TariffCalculator.CalculateBill(totalUnits);
+                    lblEstimatedBill.Text = "Rs. " + estimatedBill.ToString("0.##");
 
-                                if (totalUnits > 250)
-                                {
-                                    lblAlert.Text = "High Usage Detected!";
-                                    lblAlert.ForeColor = System.Drawing.Color.Red;
-                                }
-                                else
-                                {
-                                    lblAlert.Text = "Usage Normal";
-                                    lblAlert.ForeColor = System.Drawing.Color.Green;
-                                }
-                            }
-                        }
+                    if (totalUnits > 250)
+                    {
+                        lblAlert.Text = "High Usage Detected!";
+                        lblAlert.ForeColor = System.Drawing.Color.Red;
+                    }
+                    else
+                    {
+                        lblAlert.Text = "Usage Normal";
+                        lblAlert.ForeColor = System.Drawing.Color.Green;
                     }
 
                     lblApplianceCount.Text = applianceCount.ToString();
@@ -132,7 +121,7 @@ namespace SmartEnergyApp
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 _refreshTimer.Stop();
                 // Optionally log exception silently since this is a timer
@@ -165,6 +154,16 @@ namespace SmartEnergyApp
         {
             ReportsForm rf = new ReportsForm(_userId);
             rf.ShowDialog();
+        }
+
+        private void chartAppliances_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void panelAppliances_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }

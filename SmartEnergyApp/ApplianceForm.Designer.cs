@@ -51,7 +51,7 @@ namespace SmartEnergyApp
             this.lblTitle.ForeColor = System.Drawing.Color.White;
             this.lblTitle.Location = new System.Drawing.Point(12, 9);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(217, 30);
+            this.lblTitle.Size = new System.Drawing.Size(216, 30);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Manage Appliances";
             // 
@@ -128,7 +128,11 @@ namespace SmartEnergyApp
             // numWattage
             // 
             this.numWattage.Location = new System.Drawing.Point(488, 280);
-            this.numWattage.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
+            this.numWattage.Maximum = new decimal(new int[] {
+            100000,
+            0,
+            0,
+            0});
             this.numWattage.Name = "numWattage";
             this.numWattage.Size = new System.Drawing.Size(100, 20);
             this.numWattage.TabIndex = 7;
@@ -201,6 +205,7 @@ namespace SmartEnergyApp
             ((System.ComponentModel.ISupportInitialize)(this.numWattage)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
 
         private System.Windows.Forms.Panel panelNavbar;

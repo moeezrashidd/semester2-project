@@ -144,3 +144,6 @@ INSERT INTO appliances (user_id, name, type, power_rating_watts) VALUES
 (1, 'Master Bedroom Heater', 'Heater', 2000.00),
 (1, 'LED TV 55 Inch', 'Television', 120.00),
 (1, 'Washing Machine', 'Washer', 800.00);
+
+
+select * from users

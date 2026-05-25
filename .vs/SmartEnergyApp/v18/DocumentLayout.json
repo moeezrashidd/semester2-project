@@ -1,7 +1,36 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|c:\\users\\moeez rashid\\desktop\\sem 2 project\\smartenergyapp\\applianceform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|solutionrelative:smartenergyapp\\applianceform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|c:\\users\\moeez rashid\\desktop\\sem 2 project\\smartenergyapp\\applianceform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|solutionrelative:smartenergyapp\\applianceform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|c:\\users\\moeez rashid\\desktop\\sem 2 project\\smartenergyapp\\dashboard.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|solutionrelative:smartenergyapp\\dashboard.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|c:\\users\\moeez rashid\\desktop\\sem 2 project\\smartenergyapp\\dashboard.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|solutionrelative:smartenergyapp\\dashboard.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|c:\\users\\moeez rashid\\desktop\\sem 2 project\\smartenergyapp\\dashboard.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|solutionrelative:smartenergyapp\\dashboard.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|c:\\users\\moeez rashid\\desktop\\sem 2 project\\smartenergyapp\\applianceform.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|solutionrelative:smartenergyapp\\applianceform.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|c:\\users\\moeez rashid\\desktop\\sem 2 project\\smartenergyapp\\applianceform.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D}|SmartEnergyApp\\SmartEnergyApp.csproj|solutionrelative:smartenergyapp\\applianceform.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,7 +38,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Bookmark",
@@ -18,6 +47,93 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ApplianceForm.cs",
+              "DocumentMoniker": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\ApplianceForm.cs",
+              "RelativeDocumentMoniker": "SmartEnergyApp\\ApplianceForm.cs",
+              "ToolTip": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\ApplianceForm.cs",
+              "RelativeToolTip": "SmartEnergyApp\\ApplianceForm.cs",
+              "ViewState": "AgIAAGsAAAAAAAAAAAAAAH0AAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-24T20:14:45.077Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ApplianceForm.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\ApplianceForm.cs",
+              "RelativeDocumentMoniker": "SmartEnergyApp\\ApplianceForm.cs",
+              "ToolTip": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\ApplianceForm.cs [Design]",
+              "RelativeToolTip": "SmartEnergyApp\\ApplianceForm.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-24T20:14:17.826Z",
+              "EditorCaption": " [Design]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Dashboard.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\Dashboard.cs",
+              "RelativeDocumentMoniker": "SmartEnergyApp\\Dashboard.cs",
+              "ToolTip": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\Dashboard.cs [Design]",
+              "RelativeToolTip": "SmartEnergyApp\\Dashboard.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-24T20:14:13.871Z",
+              "EditorCaption": " [Design]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Dashboard.resx",
+              "DocumentMoniker": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\Dashboard.resx",
+              "RelativeDocumentMoniker": "SmartEnergyApp\\Dashboard.resx",
+              "ToolTip": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\Dashboard.resx",
+              "RelativeToolTip": "SmartEnergyApp\\Dashboard.resx",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001005|",
+              "WhenOpened": "2026-05-24T20:13:54.957Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Dashboard.Designer.cs",
+              "DocumentMoniker": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\Dashboard.Designer.cs",
+              "RelativeDocumentMoniker": "SmartEnergyApp\\Dashboard.Designer.cs",
+              "ToolTip": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\Dashboard.Designer.cs",
+              "RelativeToolTip": "SmartEnergyApp\\Dashboard.Designer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAIAAAASAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-24T20:13:50.723Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ApplianceForm.resx",
+              "DocumentMoniker": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\ApplianceForm.resx",
+              "RelativeDocumentMoniker": "SmartEnergyApp\\ApplianceForm.resx",
+              "ToolTip": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\ApplianceForm.resx",
+              "RelativeToolTip": "SmartEnergyApp\\ApplianceForm.resx",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001005|",
+              "WhenOpened": "2026-05-24T20:13:34.621Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "ApplianceForm.Designer.cs",
+              "DocumentMoniker": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\ApplianceForm.Designer.cs",
+              "RelativeDocumentMoniker": "SmartEnergyApp\\ApplianceForm.Designer.cs",
+              "ToolTip": "C:\\Users\\Moeez Rashid\\Desktop\\sem 2 project\\SmartEnergyApp\\ApplianceForm.Designer.cs",
+              "RelativeToolTip": "SmartEnergyApp\\ApplianceForm.Designer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-24T20:13:14.607Z",
+              "EditorCaption": ""
             }
           ]
         }
