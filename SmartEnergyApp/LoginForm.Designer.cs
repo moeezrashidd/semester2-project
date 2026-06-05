@@ -15,9 +15,9 @@ namespace SmartEnergyApp
 
         private void InitializeComponent()
         {
-            this.txtUsername = new System.Windows.Forms.TextBox();
-            this.txtPassword = new System.Windows.Forms.TextBox();
-            this.btnLogin = new System.Windows.Forms.Button();
+            this.txtUsername = new UIControls.RJTextBox();
+            this.txtPassword = new UIControls.RJTextBox();
+            this.btnLogin = new UIControls.RJButton();
             this.lblRegister = new System.Windows.Forms.LinkLabel();
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblUsername = new System.Windows.Forms.Label();
@@ -26,19 +26,19 @@ namespace SmartEnergyApp
             // 
             // txtUsername
             // 
-            this.txtUsername.Font = new System.Drawing.Font("Segoe UI", 12F);
+            this.txtUsername.Font = new System.Drawing.Font("Segoe UI", 10.5F);
             this.txtUsername.Location = new System.Drawing.Point(50, 100);
             this.txtUsername.Name = "txtUsername";
-            this.txtUsername.Size = new System.Drawing.Size(280, 29);
+            this.txtUsername.Size = new System.Drawing.Size(280, 30);
             this.txtUsername.TabIndex = 0;
             // 
             // txtPassword
             // 
-            this.txtPassword.Font = new System.Drawing.Font("Segoe UI", 12F);
+            this.txtPassword.Font = new System.Drawing.Font("Segoe UI", 10.5F);
             this.txtPassword.Location = new System.Drawing.Point(50, 160);
             this.txtPassword.Name = "txtPassword";
-            this.txtPassword.PasswordChar = '*';
-            this.txtPassword.Size = new System.Drawing.Size(280, 29);
+            this.txtPassword.PasswordChar = true;
+            this.txtPassword.Size = new System.Drawing.Size(280, 30);
             this.txtPassword.TabIndex = 1;
             // 
             // btnLogin
@@ -59,6 +59,7 @@ namespace SmartEnergyApp
             // 
             this.lblRegister.AutoSize = true;
             this.lblRegister.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.lblRegister.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(255)))), ((int)(((byte)(218)))));
             this.lblRegister.Location = new System.Drawing.Point(100, 280);
             this.lblRegister.Name = "lblRegister";
             this.lblRegister.Size = new System.Drawing.Size(182, 19);
@@ -71,6 +72,7 @@ namespace SmartEnergyApp
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.ForeColor = System.Drawing.Color.White;
             this.lblTitle.Location = new System.Drawing.Point(60, 30);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(260, 32);
@@ -81,6 +83,7 @@ namespace SmartEnergyApp
             // 
             this.lblUsername.AutoSize = true;
             this.lblUsername.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.lblUsername.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(204)))), ((int)(((byte)(214)))), ((int)(((byte)(246)))));
             this.lblUsername.Location = new System.Drawing.Point(50, 78);
             this.lblUsername.Name = "lblUsername";
             this.lblUsername.Size = new System.Drawing.Size(74, 19);
@@ -91,6 +94,7 @@ namespace SmartEnergyApp
             // 
             this.lblPassword.AutoSize = true;
             this.lblPassword.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.lblPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(204)))), ((int)(((byte)(214)))), ((int)(((byte)(246)))));
             this.lblPassword.Location = new System.Drawing.Point(50, 138);
             this.lblPassword.Name = "lblPassword";
             this.lblPassword.Size = new System.Drawing.Size(70, 19);
@@ -101,7 +105,7 @@ namespace SmartEnergyApp
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.White;
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(25)))), ((int)(((byte)(47)))));
             this.ClientSize = new System.Drawing.Size(380, 350);
             this.Controls.Add(this.lblPassword);
             this.Controls.Add(this.lblUsername);
@@ -119,9 +123,9 @@ namespace SmartEnergyApp
             this.PerformLayout();
         }
 
-        private System.Windows.Forms.TextBox txtUsername;
-        private System.Windows.Forms.TextBox txtPassword;
-        private System.Windows.Forms.Button btnLogin;
+        private UIControls.RJTextBox txtUsername;
+        private UIControls.RJTextBox txtPassword;
+        private UIControls.RJButton btnLogin;
         private System.Windows.Forms.LinkLabel lblRegister;
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblUsername;

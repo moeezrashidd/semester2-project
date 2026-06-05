@@ -13,7 +13,7 @@ namespace SmartEnergyApp.Services
             _energyRepository = new EnergyRepository();
         }
 
-        public List<EnergyData> GetDashboardData()
+        public List<UsageLog> GetDashboardData()
         {
             return _energyRepository.GetAllEnergyData();
         }

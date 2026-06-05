@@ -1,13 +1,13 @@
-using System;
-
 namespace SmartEnergyApp.Models
 {
     public class TariffSlab
     {
-        public int Id { get; set; }
-        public string SlabName { get; set; }
-        public decimal MinUnits { get; set; }
-        public decimal? MaxUnits { get; set; }
+        public int idTariffSlabs { get; set; }
+        public int UnitFrom { get; set; }
         public decimal RatePerUnit { get; set; }
+        public int? UnitTo { get; set; }
+        public int TariffTypes_idTariffTypes { get; set; }
+        
+        public TariffType TariffType { get; set; }
     }
 }

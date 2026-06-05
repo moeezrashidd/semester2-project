@@ -12,9 +12,9 @@ namespace SmartEnergyApp.DataAccess
             _db = new DbConnection();
         }
 
-        public List<EnergyData> GetAllEnergyData()
+        public List<UsageLog> GetAllEnergyData()
         {
-            return new List<EnergyData>(); // TODO: Implement DB retrieval
+            return new List<UsageLog>(); // TODO: Implement DB retrieval
         }
     }
 }

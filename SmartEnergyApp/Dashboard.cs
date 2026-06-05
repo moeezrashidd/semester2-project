@@ -161,6 +161,16 @@ namespace SmartEnergyApp
 
         }
 
+        private void btnHouses_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Houses module coming soon!", "Smart Energy App", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnTariffs_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Tariff Rates module coming soon!", "Smart Energy App", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
         private void panelAppliances_Paint(object sender, PaintEventArgs e)
         {
 
