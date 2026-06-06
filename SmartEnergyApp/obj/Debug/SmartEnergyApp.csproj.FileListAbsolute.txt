@@ -7,7 +7,6 @@ C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\bin\Debug\K4os.Compre
 C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\bin\Debug\K4os.Compression.LZ4.Streams.dll
 C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\bin\Debug\K4os.Hash.xxHash.dll
 C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\bin\Debug\MySql.Data.dll
-C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\bin\Debug\Newtonsoft.Json.dll
 C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\bin\Debug\BouncyCastle.Crypto.dll
 C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\bin\Debug\System.Buffers.dll
 C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\bin\Debug\System.IO.Pipelines.dll
@@ -30,3 +29,7 @@ C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\obj\Debug\SmartEnergy
 C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\obj\Debug\SmartEne.80792F4B.Up2Date
 C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\obj\Debug\SmartEnergyApp.exe
 C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\obj\Debug\SmartEnergyApp.pdb
+C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\obj\Debug\SmartEnergyApp.HouseManagementForm.resources
+C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\obj\Debug\SmartEnergyApp.MeterManagementForm.resources
+C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\obj\Debug\SmartEnergyApp.SchedulerSettingsForm.resources
+C:\Users\Moeez Rashid\Desktop\sem 2 project\SmartEnergyApp\obj\Debug\SmartEnergyApp.RecommendationsForm.resources

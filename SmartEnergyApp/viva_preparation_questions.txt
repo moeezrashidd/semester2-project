@@ -1,0 +1,842 @@
+================================================================================
+                    SMART ENERGY MANAGEMENT APP — VIVA & EVALUATION Q&A
+================================================================================
+This document contains over 160 comprehensive questions and answers designed to 
+prepare you for your project evaluation, viva voce, and defense. It covers all 
+aspects of the SmartEnergyApp: architecture, database design, DBHelper logic, 
+repository APIs, scheduler service, WinForms frontend, data flows, and algorithms.
+================================================================================
+
+--------------------------------------------------------------------------------
+PART 1: SYSTEM ARCHITECTURE, DESIGN PATTERNS, & DATA FLOW (Q1 - Q25)
+--------------------------------------------------------------------------------
+
+Q1: What architectural pattern is used in the SmartEnergyApp project?
+A1: The application uses a 3-Layer (Multi-Tier) Architecture, separating concerns 
+into:
+1. Presentation Layer (WinForms UI Views like Dashboard, ApplianceForm, etc.)
+2. Business Logic Layer (Services like HouseService, BillingService, PredictionService)
+3. Data Access Layer (DBHelper, Repository classes like BillingRepository, UserRepository)
+
+Q2: What is the primary benefit of separating the Presentation Layer from the Data Access Layer?
+A2: It promotes loose coupling, high cohesion, and scalability. Changes to the database 
+schema or SQL query mechanics do not break the UI layouts directly; we only modify the 
+repositories, leaving UI controls untouched as long as the models remain consistent.
+
+Q3: How does the application maintain state, such as the currently logged-in user?
+A3: When a user logs in successfully via LoginForm, their User ID is returned by the 
+UserRepository/Service. This ID (stored in a private `_userId` field) is passed to the 
+constructor of the main Dashboard form, and subsequently passed to sub-forms like 
+ApplianceForm and UsageForm to filter data per-user.
+
+Q4: Walk me through the step-by-step data flow when a user adds a new appliance.
+A4:
+1. The user enters name, wattage, type, selects a house, checks "Use Scheduler Log" and clicks "Add".
+2. The UI event handler `btnAdd_Click` in `ApplianceForm.cs` validates inputs.
+3. It instantiates an `Appliance` model object and passes it to the repository or database query.
+4. An `INSERT INTO appliances...` statement is executed on MySQL via `DBHelper`.
+5. The database returns the new auto-incremented primary key ID.
+6. The UI refreshes its DataGridView by querying the database again, and shows the updated list.
+
+Q5: Walk me through the data flow when the background scheduler automatically logs energy usage.
+A5:
+1. `UsageSchedulerService` runs a minute-interval check.
+2. It fetches all active appliances that have `scheduler_enabled = 1`.
+3. If an appliance's interval has elapsed, it calculates consumption: `(watts * hours) / 1000 = kWh`.
+4. It calls `InsertDailyLog()` to insert a record into the `daily_logs` table.
+5. It then queries the cumulative kWh for the current month, determines the rate using tariff slabs, 
+   calculates the estimated bill, and runs `UpdateMonthlySummary()` to save it.
+6. A budget comparison is performed, triggering warnings if limits are exceeded.
+7. The Dashboard's refresh timer picks up the new database rows on its next tick and redraws the chart.
+
+Q6: What is a "Model Class" or "DTO" (Data Transfer Object) in this project? Provide examples.
+A6: Model classes (e.g., `Appliance`, `House`, `DailyLog`, `User`, `BudgetAlert`) are simple 
+classes containing properties matching the columns of the database tables. They carry 
+strongly-typed data between layers.
+
+Q7: What is the role of the Repository Pattern in this application?
+A7: Repositories encapsulate database access. Instead of writing inline SQL queries inside 
+Forms, we use classes like `BillingRepository` or `HouseRepository` containing methods like 
+`GetHouseById()` or `InsertDailyLog()`, making database calls clean and reusable.
+
+Q8: How is the Model-View-Presenter or Model-View-Controller pattern simplified in this WinForms application?
+A8: WinForms maps UI code-behinds (Forms) directly to visual controls (Views) acting as controllers 
+that delegate database operations to Repository layers and calculations to Service layers.
+
+Q9: What is loose coupling and how does the code achieve it?
+A9: Loose coupling means components depend on abstractions rather than concrete implementations. 
+For example, `Dashboard.cs` calls `UsageSchedulerService.Start()` and receives events (`OnBudgetWarningTriggered`) 
+without knowing the internal mechanics of how the threads, tasks, or MySQL connections operate inside.
+
+Q10: Why did you choose WinForms instead of WPF or a web application?
+A10: WinForms is a lightweight, natively compiled desktop environment for rapid application 
+development on Windows, requiring minimal configuration and providing built-in UI components like 
+DataGridView, Charting controls, and local thread management suitable for local smart hub software.
+
+Q11: What occurs architecturally during a user "Logout" flow?
+A11:
+1. The UI refresh timer in `Dashboard.cs` is stopped.
+2. The background `UsageSchedulerService` is stopped to release thread handles.
+3. The current Dashboard form is closed.
+4. A new instance of `LoginForm` is shown, clearing the local session `_userId` state.
+
+Q12: How are exceptions handled across different tiers of the system?
+A12: Database exceptions are caught in repository or helper methods and logged (e.g., `Console.WriteLine` 
+or return empty list/error codes). Critical errors requiring user attention are bubbled up 
+to the UI layer where they are displayed using `MessageBox.Show()`.
+
+Q13: What role does ADO.NET play in this system?
+A13: ADO.NET is the underlying C# library containing classes like `MySqlConnection`, `MySqlCommand`, 
+`MySqlDataAdapter`, and `MySqlDataReader`. It allows C# code to connect to the MySQL server, 
+execute SQL statements, and retrieve result sets.
+
+Q14: Explain the role of the GC (Garbage Collector) in managing forms and database connections.
+A14: When database connections are wrapped in `using` blocks, they implement `IDisposable`. 
+This guarantees the connection is closed and native database sockets are released immediately, 
+preventing connection pool starvation before GC runs.
+
+Q15: How does the application prevent duplicate window instantiations?
+A15: Secondary forms (like `ApplianceForm` or `UsageForm`) are opened using `ShowDialog()`. 
+This blocks interaction with the parent form (Dashboard) until the child window is closed.
+
+Q16: How is system performance optimized during dashboard loading?
+Q16: Instead of loading raw daily logs and calculating values on the fly, the dashboard queries 
+the pre-calculated aggregate table `monthly_summary`. This reduces the CPU overhead from 
+millions of records to a single row read.
+
+Q17: What is thread-safety and why is it important in `UsageSchedulerService`?
+A17: The scheduler runs on a background `System.Threading.Timer` thread. When it updates 
+database records or fires warnings, it must not corrupt the main UI thread. It uses event 
+handlers that invoke delegates back to the UI thread using `this.InvokeRequired` check.
+
+Q18: What namespace imports are necessary to interact with MySQL in C#?
+A18: `using MySql.Data.MySqlClient;` which is provided by the `MySql.Data` package.
+
+Q19: How are project settings or connection strings managed dynamically?
+A19: Connection strings are defined inside `DBHelper.cs` (or standard `App.config` files), 
+enabling easy updates to host, port, database, and credentials without altering source code files.
+
+Q20: What are the trade-offs of using direct SQL command parameters over an ORM like Entity Framework?
+A20: 
+- Parameters: Offers raw execution speed, full control over indexes and queries, and zero ORM overhead.
+- ORM: Saves coding time but adds heavy abstraction layers and hidden overhead, which can slow down WinForms starts.
+
+Q21: Describe the physical data flow of daily logging records.
+A21: UI (inputs) -> ApplianceForm / UsageForm -> Database (`usage_logs` table) -> Triggers aggregate daily totals -> 
+Dashboard views combined data from `usage_logs` and `daily_logs`.
+
+Q22: Why is the `obj` folder present in the project folder hierarchy?
+A22: The `obj` (object) folder is created by the compiler to hold temporary intermediate files 
+and compilation metadata used during incremental compilation builds.
+
+Q23: Why is the `bin` folder important?
+A23: The `bin` (binary) folder contains the final output assembly executable (`SmartEnergyApp.exe`), 
+copied libraries, and configuration files ready for deployment.
+
+Q24: What does the TargetFramework `v4.7.2` indicate?
+A24: It means the project is targeted to run on the .NET Framework 4.7.2 runtime engine, 
+leveraging all standard Windows runtime libraries.
+
+Q25: What is the configuration manager in a WinForms application?
+A25: A built-in system utility (`System.Configuration`) that loads config data from the local 
+`App.config` XML file at runtime, such as custom configurations.
+
+
+--------------------------------------------------------------------------------
+PART 2: DATABASE SCHEMA & DESIGN CONCEPTS (Q26 - Q55)
+--------------------------------------------------------------------------------
+
+Q26: Detail all the tables present in the SmartEnergyApp database schema.
+A26: The database consists of:
+1. `users` (User accounts and passwords)
+2. `tariff_types` (Residential, Commercial, Industrial types)
+3. `tariff_slabs` (Tiered unit ranges and costs)
+4. `appliance_categories` (Cooling, Heating, Lighting, etc.)
+5. `houses` (Houses linked to users, containing budgets and scheduler modes)
+6. `meters` (Meters tracking readings linked to houses)
+7. `appliances` (Appliances with power ratings and scheduler parameters)
+8. `usage_logs` (Manual energy usage logs)
+9. `monthly_summary` (Monthly aggregated totals)
+10. `daily_logs` (Scheduler logs)
+11. `budget_alerts` (Budget threshold trigger history)
+12. `predictions` (Usage forecast records)
+13. `recommendations` (Energy saving suggestions)
+14. `deleted_logs_history` (Audit trail for removed usage logs)
+
+Q27: What is the relationship between the `users` table and the `houses` table?
+A27: One-to-Many. A user can own multiple houses (e.g., home, office). The `houses` table 
+contains a foreign key `user_id` referencing the `id` column of the `users` table.
+
+Q28: Why is the table `appliance_categories` kept separate from `appliances`?
+A28: Normalization. Instead of repeating strings like "Cooling" or "Heating" for every 
+appliance, a Category table holds the category names once. Each appliance references a 
+category ID, reducing database redundancy.
+
+Q29: Explain the data structure of the `tariff_slabs` table.
+A29: It contains columns:
+- `id` (INT Auto-Increment PK)
+- `slab_name` (VARCHAR)
+- `min_units` (DECIMAL)
+- `max_units` (DECIMAL, nullable to represent unlimited high-tier slabs)
+- `rate_per_unit` (DECIMAL)
+- `tariff_type_id` (FK to tariff_types)
+
+Q30: What is the datatype used for monetary values and energy (kWh) measurements, and why?
+A30: `DECIMAL` (typically `DECIMAL(10,2)` or `DECIMAL(10,4)`). We avoid `FLOAT` or `DOUBLE` 
+because they use floating-point binary math, which introduces precision errors. `DECIMAL` 
+stores exact values, which is critical for billing calculations.
+
+Q31: What is a Primary Key and how is it implemented?
+A31: A Primary Key is a column (or columns) that uniquely identifies each row in a table. 
+In our schema, every table uses an `id INT AUTO_INCREMENT PRIMARY KEY`.
+
+Q32: What is a Foreign Key and what constraints are applied to them?
+A32: A Foreign Key is a column referencing the Primary Key of another table. We define 
+them with actions like `ON DELETE CASCADE` (if a user is deleted, their houses and 
+appliances are automatically deleted) or `ON DELETE SET NULL`.
+
+Q33: What is the purpose of the `UNIQUE KEY` constraint on the `usage_logs` table?
+A33: `UNIQUE KEY uq_appliance_time (appliance_id, start_time)` ensures that an appliance 
+cannot have two duplicate usage log entries starting at the exact same second.
+
+Q34: How is the database index optimization configured in this project?
+A34: Indexes are placed on foreign keys and commonly searched columns, such as:
+- `idx_user_id` in `appliances`
+- `idx_log_user_id` and `idx_log_start_time` in `usage_logs`
+- `idx_log_date` in `daily_logs`
+These optimize SEARCH, JOIN, and GROUP BY operations.
+
+Q35: What does a database Index actually do under the hood?
+A35: It creates a B-Tree data structure on the selected column. Instead of scanning every 
+single row in the table (a costly O(N) full table scan), MySQL can locate matching rows 
+in logarithmic O(log N) time.
+
+Q36: Explain the structure and function of the trigger `before_usage_insert`.
+A36: It validates the usage log before saving. If the `end_time` is less than or equal to 
+`start_time`, it throws an exception using `SIGNAL SQLSTATE` to abort the query.
+
+Q37: Why do we have `ON DUPLICATE KEY UPDATE` in the usage log inserts?
+A37: If the user logs usage for the same appliance starting at the same time, the query 
+updates the existing duration and energy values instead of throwing a unique constraint 
+conflict error.
+
+Q38: What does `DEFAULT CURRENT_TIMESTAMP` do on database columns?
+A38: It automatically sets the current date and time when a new row is inserted, saving the 
+application from manually passing dates for audit columns like `created_at`.
+
+Q39: What is the role of `deleted_logs_history`?
+A39: It acts as an audit trail. When a manual usage log is deleted, the record details are 
+logged in this table, storing when and why it was deleted.
+
+Q40: How is soft deletion different from hard deletion, and which do we use?
+A40: 
+- Hard Deletion: Permanently removes a row from the database (e.g., deleting usage logs).
+- Soft Deletion: Toggles a status flag (e.g., setting `is_active = 0` on appliances). We 
+  use soft deletion for appliances so we do not lose historical logs linked to their IDs.
+
+Q41: What is the purpose of database constraints like `chk_power_rating`?
+A41: It prevents invalid data entries. `CONSTRAINT chk_power_rating CHECK (power_rating_watts > 0)` 
+ensures that no appliance can be created with zero or negative power consumption rating.
+
+Q42: What database engine is used for the tables, and why?
+A42: `InnoDB`. It is the default transactional engine for MySQL, supporting foreign key 
+integrity, transaction handling (ACID properties), and row-level locking.
+
+Q43: What is database normalization, and what normal form does this database target?
+A43: Normalization is the process of structuring a relational database to reduce data 
+redundancy and improve data integrity. Our database is in Third Normal Form (3NF).
+
+Q44: What are the ACID properties in database transactions?
+A44: Atomicity (all-or-nothing), Consistency (integrity constraints), Isolation (independent transactions), 
+and Durability (survives crashes).
+
+Q45: Explain how `monthly_summary` is populated.
+A45: It acts as an aggregate cache. It contains columns for `total_energy_kwh` and `estimated_cost` 
+for a specific user, house, and month. It is updated by repositories during billing calculations.
+
+Q46: Why is `billing_month` stored as a `DATE` datatype rather than a string?
+A46: Date structures are indexed efficiently and can be parsed with date functions like 
+`DATE_FORMAT()` and compared using arithmetic inequalities (`>=` and `<=`).
+
+Q47: What does the command `SET FOREIGN_KEY_CHECKS = 0;` do during installation?
+A47: It temporarily disables reference integrity checks so tables can be dropped or recreated 
+regardless of foreign key dependencies, preventing deletion order conflicts.
+
+Q48: How is the database schema set up initially on the server?
+A48: By running the `smart_energy_db.sql` script, which contains the complete DDL schema 
+generation scripts, indexes, relationships, and default tariff/category seed values.
+
+Q49: How is the relation between `houses` and `meters` structured?
+A49: One-to-One. A house references a single physical smart meter tracked by serial number 
+in the `meters` table.
+
+Q50: Why do we seed data for `tariff_types` and `tariff_slabs`?
+A50: So the application has immediate access to standard tariff pricing policies (Lifeline, Low, 
+Moderate, High usage tiers) and can calculate bills correctly upon first run.
+
+Q51: How does MySQL handle auto-increment column fields?
+A51: It maintains an internal counter for the table. Upon insert, it reads the current count, 
+increments it, assigns it to the new row, and saves the value safely.
+
+Q52: What is the index name default for a foreign key?
+A52: MySQL automatically creates an index named after the foreign key column to optimize 
+join resolutions.
+
+Q53: How do constraints prevent SQL injection data corruption?
+A53: While constraints prevent invalid values (like negative wattage), they do not stop SQL 
+injection; parameterized queries in the C# layer handle injection prevention.
+
+Q54: What does `ON DELETE CASCADE` do to an appliance when its category is deleted?
+A54: We did not cascade on categories; instead, it uses a default setup or `RESTRICT` so 
+active appliances are not accidentally deleted if a category is deleted.
+
+Q55: What SQL command is used to add columns to an existing database table?
+A55: `ALTER TABLE table_name ADD COLUMN column_name DATATYPE;`.
+
+
+--------------------------------------------------------------------------------
+PART 3: DB HELPER & DATABASE ACCESS IMPLEMENTATION (Q56 - Q80)
+--------------------------------------------------------------------------------
+
+Q56: What is the primary purpose of the `DBHelper` class in the application?
+A56: It serves as the single source for database connection credentials, handles connection 
+instantiation (`GetConnection()`), and manages startup schema checks (`EnsureDatabaseCreated()`).
+
+Q57: Explain the MySQL connection string format used in `DBHelper.cs`.
+A57: `"Server=localhost;Port=3306;Database=smartenergy;Uid=root;Pwd=root;SslMode=None;AllowPublicKeyRetrieval=True;"`
+- `Server`: Target database host address.
+- `Port`: Communication port (default 3306).
+- `Database`: Target schema namespace.
+- `Uid/Pwd`: Credentials.
+- `AllowPublicKeyRetrieval`: Permits secure RSA key exchange without native encryption.
+
+Q58: What is connection pooling, and how does `DBHelper` leverage it?
+A58: Instantiating physical network connections is slow. The ADO.NET MySQL client keeps a pool 
+of open connections. Calling `MySqlConnection.Open()` checks out a connection, and `Close()` 
+returns it to the pool instead of closing the socket, making database operations fast.
+
+Q59: Why did we remove the DROP TABLE statements from `EnsureDatabaseCreated`?
+A59: The original implementation dropped all tables on every launch. This meant that whenever 
+the program restarted or a user logged out, all houses, appliances, manual logs, and settings 
+were deleted. Removing this ensures data persists across logins.
+
+Q60: How does `EnsureDatabaseCreated` handle schema upgrades dynamically?
+A60: It executes `CREATE TABLE IF NOT EXISTS` for all tables. For existing databases that 
+already have the tables, it runs schema check queries:
+`SHOW COLUMNS FROM appliances LIKE 'scheduler_enabled';`
+If the columns do not exist, it runs `ALTER TABLE` statements to append them without erasing data.
+
+Q61: What is a `using` block in database code, and why is it mandatory for connections?
+A61: A `using` statement ensures the enclosed `IDisposable` resource (like `MySqlConnection` 
+or `MySqlCommand`) is disposed immediately when execution leaves the block, even if an 
+unhandled exception occurs, preventing database resource leaks.
+
+Q62: What exception is thrown when C# cannot communicate with the MySQL server?
+A62: `MySqlException`. This happens if the MySQL service is stopped, the port is blocked, 
+or credentials are incorrect.
+
+Q63: Explain how `ExecuteNonQuery` differs from `ExecuteScalar` and `ExecuteReader`.
+A63:
+- `ExecuteNonQuery`: Used for INSERT, UPDATE, DELETE. Returns the number of affected rows.
+- `ExecuteScalar`: Used for queries returning a single value (e.g., `SELECT COUNT(*)`). Returns the first column of the first row.
+- `ExecuteReader`: Used for SELECT queries returning multiple rows/columns. Returns a forward-only stream of rows.
+
+Q64: Why must we avoid direct string concatenation in SQL queries (e.g. `"WHERE id = " + txtId.Text`)?
+A64: It exposes the system to SQL Injection attacks. A user could input malicious SQL code 
+(e.g., `'1 OR 1=1; DROP TABLE users;'`) into the textbox and execute arbitrary commands.
+
+Q65: How do Parameterized Queries protect the database?
+A65: Parameterized queries (using `@param`) treat inputs strictly as literal data values, 
+never as executable SQL commands, completely neutralizing SQL Injection attacks.
+
+Q66: How do you retrieve the ID of a newly inserted record using `DBHelper`?
+A66: We append `SELECT LAST_INSERT_ID();` to the insert statement and run it via 
+`ExecuteScalar()`, which returns the auto-incremented primary key value.
+
+Q67: Explain how `MySqlDataAdapter` is used in this project.
+Q67: It acts as a bridge between the data source and a `DataTable`. It calls `Fill()` 
+internally to populate disconnected `DataTable` sets, which are then bound directly to DataGridViews.
+
+Q68: What is a `DataTable`, and how is it used in WinForms grid binding?
+A68: A `DataTable` is an in-memory representation of tabular database data. In WinForms, we 
+set the grid's `DataSource` property to a `DataTable` to display rows automatically.
+
+Q69: What happens if `DBHelper` fails to open a database connection during startup?
+A69: A startup error message is shown using `MessageBox.Show()`, and the application calls 
+`return` to terminate execution safely before `LoginForm` displays.
+
+Q70: Why do we call `cmd.Parameters.Clear()` when recycling MySqlCommand instances?
+A70: To clear parameters from previous queries, preventing conflicts or mismatched query parameter 
+bindings.
+
+Q71: How is the database name specified in C# SQL queries?
+A71: The connection string defines the target database schema, so queries don't need to prefix 
+tables with the database name.
+
+Q72: Is `DBHelper` a static class? Why?
+A72: Yes, it is static. It does not maintain instance state, so we can access its methods 
+directly (e.g., `DBHelper.GetConnection()`) without instantiating it.
+
+Q73: What is the consequence of not closing a `MySqlDataReader`?
+Q73: The active connection remains busy and locked, preventing any other command from executing 
+on that connection until the reader is closed.
+
+Q74: How do you handle database null values in C# when reading columns?
+A74: We check `reader.IsDBNull(ordinal)` before reading, and map DB nulls to C# null values 
+using nullable types (e.g., `int?`).
+
+Q75: What is the default port number of MySQL Server?
+A75: `3306`.
+
+Q76: How do you handle schema migrations across development environments?
+A76: By including `ALTER TABLE` script migrations inside the code startup setup or SQL scripts, 
+ensuring tables update automatically without requiring manual DBA scripts.
+
+Q77: Why does the connection string contain `SslMode=None`?
+A77: It bypasses SSL handshake validations on local environments, reducing network overhead 
+during startup checks.
+
+Q78: What does `AllowPublicKeyRetrieval=True` accomplish?
+A78: It allows the client connection to retrieve the server's public key from the database 
+server securely when using sha256_password authentication.
+
+Q79: What is the impact of executing a transaction directly from `DBHelper`?
+A79: Transactions group multiple commands. If one fails, the entire transaction is rolled back, 
+ensuring data integrity.
+
+Q80: What is the return type of `DBHelper.GetConnection()`?
+A80: `MySqlConnection`.
+
+
+--------------------------------------------------------------------------------
+PART 4: REPOSITORY PATTERN & CODE LINKING (API) (Q81 - Q105)
+--------------------------------------------------------------------------------
+
+Q81: Name five Repository classes in this project and their duties.
+A81:
+1. `UserRepository`: Validates login, inserts new users, and checks duplicate usernames/emails.
+2. `HouseRepository`: CRUD operations for houses.
+3. `BillingRepository`: Retrieves tariff slabs, daily logs, updates summaries, and retrieves active appliances.
+4. `MeterRepository`: Reads and writes meter details.
+5. `RecommendationRepository`: Retrieves energy saving rules.
+
+Q82: How does `BillingRepository.MapAppliance` bind a database row to an Appliance object?
+A82: It reads each column from the active `MySqlDataReader` and sets the properties of a 
+new `Appliance` instance:
+```csharp
+Appliance = new Appliance {
+    Id = reader.GetInt32("id"),
+    Name = reader.GetString("name"),
+    SchedulerEnabled = reader.GetBoolean("scheduler_enabled"),
+    ...
+};
+```
+
+Q83: Explain the query logic inside `BillingRepository.GetSchedulerEnabledAppliances`.
+A83: It runs:
+`SELECT ... FROM appliances WHERE is_active = 1 AND scheduler_enabled = 1;`
+This retrieves active appliances that are configured for automated background logging.
+
+Q84: What does the repository method `UpdateApplianceScheduler` do?
+A84: It updates the scheduler configuration for a specific appliance ID:
+`UPDATE appliances SET scheduler_enabled = @enabled, scheduler_interval_minutes = @interval WHERE id = @id;`
+
+Q85: How does `BillingRepository.GetCurrentMonthCumulativeKwh` calculate units?
+A85: It queries:
+`SELECT SUM(total_energy_kwh) FROM monthly_summary WHERE house_id = @houseId AND ...`
+If no summary exists, it returns 0.
+
+Q86: How does the application link a specific user to their houses?
+A86: By passing the logged-in user's ID as a filter parameter (`@userId`) in repository 
+queries.
+
+Q87: What is the role of `GetMatchingTariffSlab` in the billing engine?
+A87: It queries the `tariff_slabs` table for a slab where the user's cumulative kWh falls 
+between `min_units` and `max_units`.
+
+Q88: How does the system handle category drop-down bindings in C#?
+A88: `ApplianceCategoryRepository` fetches categories as a list, binds them to `cmbCategory`'s 
+`DataSource`, and sets `ValueMember = "Id"` and `DisplayMember = "CategoryName"`.
+
+Q89: How does the repository fetch houses for the dashboard filter drop-down?
+A89: `HouseRepository.GetHousesByUserId(_userId)` returns a list of houses, which is bound 
+to the dashboard filter combo box.
+
+Q90: What pattern is used to map repository returns to Business Logic Services?
+A90: Service classes (e.g., `HouseService`) instantiate repository classes directly, process 
+any business rules, and return strongly-typed models to the UI.
+
+Q91: How is the database connection managed inside repository class methods?
+A91: Each repository method instantiates and opens its own connection using `using (var conn = DBHelper.GetConnection())`, 
+releasing it as soon as the method returns.
+
+Q92: Why don't repository classes maintain long-lived connection instances?
+A92: Long-lived connections block connection pooling, risk connection drops, and are not 
+thread-safe.
+
+Q93: Explain the role of `UserRepository.CreateUser`.
+A93: It takes a new user model, encrypts/hashes the password, runs an insert query, and returns 
+the new user ID.
+
+Q94: What parameters does `UpdateMonthlySummary` receive?
+A94: User ID, House ID, total kWh consumed, and the estimated cost.
+
+Q95: How does `InsertDailyLog` write a scheduler log to the database?
+A95: It maps properties of the `DailyLog` object (kWh, cost, date) to parameters in an 
+`INSERT INTO daily_logs` query.
+
+Q96: Why is `MySqlDataReader.GetOrdinal` used in database mapping?
+A96: It retrieves the column index by name, which is more robust than using hardcoded indexes 
+which can change if columns are reordered.
+
+Q97: How does `BillingRepository.GetHouseById` fetch house information?
+A97: It queries: `SELECT * FROM houses WHERE id = @houseId`.
+
+Q98: What does the repository return if no rows match a search?
+A98: Typically `null` for single-item requests, or an empty list (`new List<T>()`) for 
+collection requests.
+
+Q99: What is the purpose of `MySqlDataReader.IsDBNull`?
+A99: It checks if a column contains a database NULL value, preventing C# casting exceptions.
+
+Q100: How is `MySqlDataAdapter` cleared from memory?
+A100: It implements `IDisposable` and is enclosed in a `using` block to clean up internal 
+resources immediately.
+
+Q101: How does a Repository help run automated unit tests?
+A101: It encapsulates database calls, allowing us to mock database responses for testing.
+
+Q102: How does `BillingRepository` support budget tracking?
+A102: It tracks monthly billing summaries, which services check against house budget limits.
+
+Q103: How are appliance logs structured for monthly reporting?
+A103: They are aggregated by month and house, and returned to `ReportsForm` as a exportable data table.
+
+Q104: How does `GetMeterByHouseId` link a meter to a house?
+A104: It queries: `SELECT * FROM meters WHERE house_id = @houseId`.
+
+Q105: What is the main benefit of mapping database rows to strongly-typed objects?
+A105: It prevents typing mistakes, handles type conversions cleanly, and makes coding easier 
+with IDE autocomplete.
+
+
+--------------------------------------------------------------------------------
+PART 5: USAGE SCHEDULER SERVICE & BACKGROUND TASKS (Q106 - Q130)
+--------------------------------------------------------------------------------
+
+Q106: What background threading component drives the automatic scheduler service?
+A106: It uses `System.Threading.Timer`. This timer executes a delegate task on a thread 
+pool thread periodically without locking the main UI thread.
+
+Q107: What two primary tasks does `UsageSchedulerService` manage?
+A107:
+1. Per-Appliance scheduler logging loop (executes every minute).
+2. Daily summary archiving (scheduled to run once a day at 23:59 PM).
+
+Q108: Walk me through the per-appliance scheduler loop logic.
+A108:
+1. Every minute, `RunPerApplianceScheduledUsage()` runs.
+2. It fetches all active, scheduler-enabled appliances.
+3. For each appliance, it checks if its configured interval (`scheduler_interval_minutes`) 
+   has elapsed since its last run.
+4. If yes, it calculates consumption, records a log entry in `daily_logs`, updates the 
+   monthly summary, and updates the last run timestamp.
+
+Q109: Explain the mathematical calculation used to convert appliance ratings to consumption (kWh).
+A109:
+`kwhConsumed = (power_rating_watts * hours_in_interval) / 1000`
+where:
+`hours_in_interval = interval_minutes / 60`
+
+Example: A 2000W AC running on a 30-minute interval consumes:
+`(2000 * (30 / 60)) / 1000 = 1 kWh`
+
+Q110: How does the scheduler handle first-time runs when there is no last-run history?
+A110: It initializes the last-run timestamp to the current time, and runs the calculation on 
+the next scheduled interval check.
+
+Q111: Where are the last-run times stored for each appliance?
+A111: In a private dictionary `_lastRunTimes = new Dictionary<int, DateTime>()`, keyed by 
+appliance ID.
+
+Q112: What triggers the daily logging task, and what does it do?
+A112: A daily timer runs at 23:59 PM. It aggregates all energy consumed during the day, 
+calculates totals using tariff slabs, and posts a final summary record for historical reports.
+
+Q113: How is the delay calculated to target 23:59 PM every day?
+A113:
+```csharp
+var now = DateTime.Now;
+var targetTime = new DateTime(now.Year, now.Month, now.Day, 23, 59, 0);
+if (now > targetTime) targetTime = targetTime.AddDays(1);
+var delay = targetTime - now;
+```
+This sets the initial delay of the `System.Threading.Timer`.
+
+Q114: How does `UsageSchedulerService` check budget limits?
+A114: After updating the monthly estimated cost, it compares the total with the house's monthly 
+budget. If it exceeds 80% or 100%, it triggers an alert event.
+
+Q115: How does the scheduler notify the UI about budget alerts?
+A115: It exposes a C# event:
+`public event Action<int, decimal, decimal> OnBudgetWarningTriggered;`
+The Dashboard form subscribes to this event and displays warning messages when it fires.
+
+Q116: How does the scheduler prevent duplicate logs if the application is restarted?
+A116: The dictionary tracking last-run times is updated when the service starts up, preventing 
+duplicate logging cycles.
+
+Q117: What happens if a database operation fails inside the scheduler loop?
+A117: The error is caught in a `try-catch` block, logged to the console, and the service continues 
+running without crashing the application.
+
+Q118: Why doesn't the scheduler block the user interface?
+A118: It runs tasks asynchronously on background thread pool threads, keeping the UI responsive.
+
+Q119: What is the default checking frequency of `UsageSchedulerService`?
+A119: Every 60 seconds (1 minute).
+
+Q120: How do users enable or disable the scheduler for a specific appliance?
+A120: By checking or unchecking the **"Use Scheduler Log"** box on the Appliance form.
+
+Q121: How are custom intervals configured for each appliance?
+A121: Users input the logging interval in minutes (e.g., 5, 15, 30, 60) via the Appliance form.
+
+Q122: Can multiple appliances run on different scheduling intervals?
+A122: Yes. The scheduler checks each appliance against its own configured interval.
+
+Q123: What happens to the scheduler service when the user logs out?
+A123: The scheduler's timer instances are disposed to clean up resources and background threads.
+
+Q124: Why is `System.Threading.Timer` used instead of `System.Windows.Forms.Timer`?
+A124: `System.Windows.Forms.Timer` runs on the UI thread and can freeze the interface during 
+database updates. `System.Threading.Timer` runs in the background.
+
+Q125: What is the purpose of `OnFormClosing` overriding inside the Dashboard?
+A125: It stops all background services and timers when the Dashboard closes, preventing 
+background tasks from running in the background after the application is closed.
+
+Q126: Explain the difference between `daily_logs` and `usage_logs`.
+A126: `usage_logs` stores manual usage entries (logged by users). `daily_logs` stores automated 
+entries logged by the background scheduler.
+
+Q127: How is the monthly summary updated after logging usage?
+A127: The scheduler recalculates cumulative usage, determines the rate using tariff slabs, and 
+updates the monthly summary table.
+
+Q128: How does the system handle tariff rate changes during a billing cycle?
+A128: The system checks rates dynamically against current tariff slabs, so changes apply immediately 
+to subsequent calculations.
+
+Q129: Explain the workflow of scheduler budget warnings.
+A129: Check usage -> Compare with budget -> Trigger event if limit exceeded -> Display warning popup.
+
+Q130: What is the purpose of the `Console.WriteLine` statement inside `RunPerApplianceScheduledUsage`?
+A130: It prints debug logs to the output terminal, helping developers monitor scheduling events 
+in real-time.
+
+
+--------------------------------------------------------------------------------
+PART 6: WINFORMS UI, EVENTS, AND CHARTING (Q131 - Q150)
+--------------------------------------------------------------------------------
+
+Q131: How is the dashboard chart structured, and what series does it use?
+A131: It uses the `System.Windows.Forms.DataVisualization.Charting.Chart` control. It dynamically 
+creates a **Pie Chart** series showing energy consumption per appliance category.
+
+Q132: What query aggregates data for the Dashboard Chart?
+A132: It uses a `UNION ALL` query to combine manual logs and automated scheduler logs:
+```sql
+SELECT name, SUM(consumption) FROM (
+    SELECT a.name, u.energy_consumed_kwh as consumption FROM usage_logs ...
+    UNION ALL
+    SELECT 'Scheduled Usage', d.kwh_consumed FROM daily_logs ...
+) combined GROUP BY name;
+```
+
+Q133: How does the chart handle scenarios where there is no logged data?
+A133: If the returned data table is empty, the chart clears its series and displays a 
+**"No usage data available"** text annotation to inform the user.
+
+Q134: How is the Dashboard UI updated when the user selects a specific house filter?
+A134: Selecting a house triggers `SelectedIndexChanged`, which updates the queries to filter by 
+the selected house ID, and updates the stats and chart.
+
+Q135: What is `_isInitializingFilter` and why is it used in the code?
+A135: It is a boolean flag that prevents database queries from running while the filter drop-down 
+is loading its initial list of houses.
+
+Q136: Walk through the UI events that occur when a row is clicked in the appliances grid.
+A136:
+1. `dgvAppliances_CellClick` triggers.
+2. It reads the selected row.
+3. It populates the inputs (Name, Type, Wattage, House, Category) with the row's values.
+4. It checks "Use Scheduler Log" and updates the interval numeric spinner.
+5. The `_selectedApplianceId` is updated to prepare for edits or deletion.
+
+Q137: Explain how form validation is implemented on input controls.
+A137: Input fields are validated on submit (e.g., checking if strings are empty or values are 
+negative). If validation fails, a warning message is shown, and the database query is aborted.
+
+Q138: How are report queries exported to a `.csv` file in C#?
+A138: `ReportsForm` reads its grid data, loops through rows, writes comma-separated values 
+to a text file, and prompts the user to save it using `SaveFileDialog`.
+
+Q139: What properties are used to customize the design of WinForms controls?
+A139: We customize properties like `BackColor`, `ForeColor`, `Font` (using Segoe UI/Inter), 
+and `FlatStyle = Flat` to create a modern, clean interface.
+
+Q140: How does the UI prevent grid flickering during rapid updates?
+A140: We enable the double-buffering property on controls, reducing rendering artifacts during 
+grid binding refreshes.
+
+Q141: What control is used to toggle scheduler logging on the Appliance form?
+A141: `CheckBox` (`chkSchedulerEnabled`).
+
+Q142: What control handles logging intervals, and how is it configured?
+A142: `NumericUpDown` (`numSchedulerInterval`). It has a minimum of 1 and maximum of 1440 
+(24 hours) to restrict user input.
+
+Q143: Explain how the search filter updates the appliances grid dynamically.
+A143: It handles input change events to filter the grid's underlying data view by the search 
+term.
+
+Q144: What control is used to enter appliance wattage?
+A144: `NumericUpDown` (`numWattage`).
+
+Q145: How does the UI display budget alerts?
+A145: It updates the warning label (`lblAlert`) text and color (red if >80%, green if normal) 
+dynamically.
+
+Q146: What happens when the user clicks the "Reset" button on the Appliance form?
+A146: It clears the inputs, unchecks the scheduler checkbox, sets the interval to 60, and 
+resets `_selectedApplianceId` to 0.
+
+Q147: Explain how data is bound to drop-down list boxes.
+A147: We assign the database results table to the box's `DataSource`, specifying the key 
+and display text properties.
+
+Q148: What is the function of the `dgvAppliances.SelectionChanged` event?
+A148: It tracks row selections in the grid, enabling or disabling update and delete actions 
+based on the selected item.
+
+Q149: Why do we hide the ID columns in Grid views?
+A149: Internal database IDs are hidden from the user interface to keep the grids clean and easy 
+to read.
+
+Q150: What is the role of `dtpStartTime` in `UsageForm`?
+A150: It provides a calendar picker for users to log usage start times.
+
+
+--------------------------------------------------------------------------------
+PART 7: CORE BUSINESS LOGIC & CALCULATIONS (Q151 - Q165)
+--------------------------------------------------------------------------------
+
+Q151: Explain how the tiered progressive billing tariff calculation is implemented.
+A151:
+1. The system fetches all active slabs from `tariff_slabs` for the house's tariff type.
+2. The user's total kWh consumption is checked against the slab tiers.
+3. The matching slab determines the rate per unit, and the estimated cost is calculated:
+   `Estimated Cost = Cumulative Units * Rate Per Unit`
+
+Q152: Give an example of a progressive billing calculation.
+A152:
+Slab configuration:
+- 0 to 50 kWh: Rs 3.95 / unit (Lifeline)
+- 51 to 100 kWh: Rs 7.74 / unit (Low Usage)
+- 101 to 200 kWh: Rs 10.06 / unit (Moderate)
+- 201+ kWh: Rs 14.63 / unit (High Usage)
+
+If a house consumes 150 kWh, it falls under the "Moderate Usage" slab, and the cost is calculated 
+using the tier's rate:
+`150 * Rs 10.06 = Rs 1509.00`
+
+Q153: How does the progressive tariff calculator handle values that fall outside the defined slabs?
+A153: Slabs have a nullable `max_units` limit. The highest tier (e.g., 201+) has a null maximum, 
+ensuring any consumption above the threshold uses the highest rate.
+
+Q154: How does the budget check logic calculate percent usage?
+A154:
+`Percent Used = (Estimated Monthly Cost / Monthly Budget Limit) * 100`
+
+Q155: What threshold percentages trigger budget alerts?
+A155: An alert is triggered when consumption reaches **80%** (warning) and **100%** (limit exceeded).
+
+Q156: How is appliance wattage converted to daily hours calculation?
+A156: Daily hours are calculated by dividing manual usage durations by 60, and averages are 
+computed based on logged history.
+
+Q157: How is the estimated bill formatted on the dashboard?
+A157: It formats numeric values as currency strings: `"Rs. " + estBill.ToString("0.##")`.
+
+Q158: What is the purpose of the ` tariff_types` table?
+A158: It categorizes pricing policies (Residential, Commercial, Industrial) since rates vary 
+based on property type.
+
+Q159: Explain how cumulative consumption is tracked.
+A159: The system sums logged usage for the current billing month to update the cumulative 
+totals in the monthly summary table.
+
+Q160: Why does the system recalculate the bill after every logging event?
+A160: This ensures the estimated bill on the dashboard reflects the user's latest consumption 
+and current tariff slab in real-time.
+
+Q161: How are daily usage aggregates calculated?
+A161: The system groups usage by day and calculates sum totals to generate daily report views.
+
+Q162: What is the formula to convert power rating and run time to cost?
+A162:
+1. `Energy (kWh) = (Watts * Hours) / 1000`
+2. `Cost = Energy (kWh) * Tariff Rate`
+
+Q163: How are monthly billing dates formatted in database queries?
+A163: The system formats dates as year-month strings (`DATE_FORMAT(billing_month, '%Y-%m')`) 
+to group records by calendar month.
+
+Q164: Why are budget alert states saved to the database?
+A164: To log alert histories for audit views, showing when warnings were triggered.
+
+Q165: How does the calculation handle appliances with very low power ratings?
+A165: Using decimal types prevents rounding errors, ensuring even low-wattage appliances (e.g., 
+LED lights) are tracked accurately.
+
+
+--------------------------------------------------------------------------------
+PART 8: TROUBLESHOOTING, COMPILATION, AND DEPLOYMENT (Q166 - Q175)
+--------------------------------------------------------------------------------
+
+Q166: Why did the project fail to build initially due to assembly errors?
+A166: The `MySql.Data` dependency was missing from the local packages folder. Restoring the 
+package resolved the references and fixed the build errors.
+
+Q167: How do you restore missing packages in a .NET Framework project?
+A167: By running `nuget restore` against the solution or project file.
+
+Q168: Why did MSBuild 18 require adding `win` as a RuntimeIdentifier in the `.csproj` file?
+A168: Modern build tools require targeting specific platforms. Adding `<RuntimeIdentifier>win</RuntimeIdentifier>` 
+ensures the output is compiled correctly for Windows environments.
+
+Q169: Explain the build error: "Unable to copy file obj\Debug\SmartEnergyApp.exe to bin\Debug...".
+A169: This happens if the application is currently running, locking the output file. Killing 
+the running process frees the file lock and allows compilation to complete.
+
+Q170: What command checks for running processes in PowerShell?
+A170: `Get-Process -Name SmartEnergyApp`.
+
+Q171: What command terminates running processes in PowerShell?
+A171: `Stop-Process -Name SmartEnergyApp -Force`.
+
+Q172: What build tool is used to compile the application?
+A172: `MSBuild.exe` (installed with Visual Studio).
+
+Q173: Where is the output executable saved after a successful build?
+A173: Under the project's build output directory: `bin\Debug\SmartEnergyApp.exe`.
+
+Q174: How do developers verify database configurations are correct?
+A174: By checking the connection string settings in `DBHelper.cs` against the local MySQL 
+server configuration.
+
+Q175: What is the purpose of the `.pdb` file generated during the build?
+A175: The Program Database file contains debugging information to map compiled assembly code 
+to source lines, helping developers debug code in the IDE.
+================================================================================

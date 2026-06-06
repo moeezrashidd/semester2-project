@@ -1,21 +1,17 @@
-using System.Collections.Generic;
+using System;
 
 namespace SmartEnergyApp.Models
 {
     public class House
     {
-        public int idHouses { get; set; }
-        public string HouseName { get; set; }
+        public int Id { get; set; }
+        public int UserId { get; set; }
+        public string Name { get; set; }
+        public string Address { get; set; }
         public string MeterNumber { get; set; }
-        public string address { get; set; }
-        public int User_idUser { get; set; }
-        public int TariffTypes_idTariffTypes { get; set; }
-        
-        public User User { get; set; }
-        public TariffType TariffType { get; set; }
-        public List<Appliance> Appliances { get; set; } = new List<Appliance>();
-        public List<Bill> Bills { get; set; } = new List<Bill>();
-        public List<Prediction> Predictions { get; set; } = new List<Prediction>();
-        public List<Recommendation> Recommendations { get; set; } = new List<Recommendation>();
+        public int? TariffTypeId { get; set; }
+        public decimal MonthlyBudget { get; set; }
+        public string SchedulerMode { get; set; } = "DAILY"; // "DAILY" or "MONTHLY"
+        public DateTime CreatedAt { get; set; }
     }
 }

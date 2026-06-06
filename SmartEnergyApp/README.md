@@ -47,4 +47,26 @@ SmartEnergyApp is a robust, desktop-based energy management application built wi
 This project is version-controlled and hosted on GitHub. You can view the full source code and commit history at:
 **[GitHub Repository Link](<YOUR_GITHUB_REPO_URL>)**
 
-*(Replace `<YOUR_GITHUB_REPO_URL>` with your actual repository URL)*
+---
+
+## ⏰ Scheduler Logging System Settings
+
+The application features a fully automated background scheduling service (`UsageSchedulerService`) that handles periodic logging and billing recalculations. This removes the need for manual logging and allows real-time tariff updates.
+
+### How it Works:
+1. **Per-Appliance Scheduling (Custom Time Intervals):**
+   - Each appliance can be configured individually via the **Appliances** management screen.
+   - When creating or editing an appliance, check **"Use Scheduler Log"** and input the desired interval in **Interval (min)**.
+   - Every minute, the background scheduler loops through all active, scheduler-enabled appliances.
+   - If the configured number of minutes has passed since its last run, the app:
+     - Calculates energy consumed: `(PowerRatingWatts * (IntervalMinutes / 60)) / 1000 = kWh`.
+     - Logs the consumption into `daily_logs` automatically.
+     - Automatically updates the monthly estimated consumption and bill totals on the Dashboard.
+
+2. **Daily Reports Logging (23:59 PM):**
+   - A daily timer is scheduled to trigger at 23:59 PM local time.
+   - It aggregates all the logged energy from that day, processes house tariff slabs, and posts final daily statistics so users have historical reports.
+
+3. **Dashboard Real-Time Integration:**
+   - The **Dashboard** aggregates usage from both **Manual Usage Logs** (logged using "Log Usage" form) and **Scheduler Logs** (logged using automatic timers).
+   - If there is no data on a fresh login/re-login, the dashboard shows a clean "No usage data available" message. As soon as a scheduler ticks or manual entry is saved, it updates instantly.

@@ -4,12 +4,13 @@ namespace SmartEnergyApp.Models
 {
     public class Recommendation
     {
-        public int idRecommendations { get; set; }
-        public string message { get; set; }
-        public string priority { get; set; }
-        public DateTime DateCreated { get; set; }
-        public int Houses_idHouses { get; set; }
-        
-        public House House { get; set; }
+        public int Id { get; set; }
+        public int UserId { get; set; }
+        public int HouseId { get; set; }
+        public string RecommendationText { get; set; }
+        public decimal PotentialSavings { get; set; }
+        public string Priority { get; set; }
+        public bool IsImplemented { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

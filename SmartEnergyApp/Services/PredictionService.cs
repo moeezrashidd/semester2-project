@@ -1,136 +1,158 @@
 using System;
-using System.Net.Http;
 using System.Collections.Generic;
+using MySql.Data.MySqlClient;
 using SmartEnergyApp.DataAccess;
 using SmartEnergyApp.Models;
-using SmartEnergyApp.Config;
-using Newtonsoft.Json;
-using MySql.Data.MySqlClient;
 
 namespace SmartEnergyApp.Services
 {
     public class PredictionService
     {
-        private readonly PredictionRepository _repo;
-        private readonly HttpClient _httpClient;
-
-        public PredictionService()
+        public List<Prediction> GetUserPredictions(int userId)
         {
-            _repo = new PredictionRepository();
-            _httpClient = new HttpClient();
-            var config = ApiConfig.Instance;
-            if (!string.IsNullOrEmpty(config.PredictionApiBaseUrl))
-                _httpClient.BaseAddress = new Uri(config.PredictionApiBaseUrl);
-            if (!string.IsNullOrEmpty(config.ApiKey))
-                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {config.ApiKey}");
-        }
-
-        public Prediction GetPredictionForUser(int userId)
-        {
-            // Attempt to fetch prediction from third‑party REST API first
+            var predictions = new List<Prediction>();
             try
             {
-                var response = _httpClient.GetAsync($"predictions?userId={userId}").Result;
-                if (response.IsSuccessStatusCode)
-                {
-                    var json = response.Content.ReadAsStringAsync().Result;
-                    var prediction = JsonConvert.DeserializeObject<Prediction>(json);
-                    if (prediction != null)
-                    {
-                        // Persist fetched prediction locally
-                        _repo.SavePrediction(prediction);
-                        return prediction;
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                // If API call fails, fall back to local data
-            }
-
-            // Check local repository for existing predictions
-            List<Prediction> list = _repo.GetPredictionsByUserId(userId);
-            
-            // Return latest prediction if exists
-            if (list.Count > 0)
-            {
-                return list[0];
-            }
-
-            // Fallback: Generate a simulation prediction
-            try
-            {
-                int houseId = 0;
-                decimal currentMonthUnits = 0;
-
-                // Find user's house and current usage to build a smart simulation
                 using (MySqlConnection conn = DBHelper.GetConnection())
                 {
                     conn.Open();
-                    string getHouse = "SELECT idHouses FROM Houses WHERE User_idUser = @userId LIMIT 1";
-                    using (MySqlCommand cmd = new MySqlCommand(getHouse, conn))
+                    string query = @"SELECT id, user_id, house_id, predicted_month, predicted_units, predicted_amount, confidence 
+                                     FROM predictions WHERE user_id = @userId ORDER BY predicted_month DESC";
+                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@userId", userId);
-                        object result = cmd.ExecuteScalar();
-                        if (result != null)
+                        using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
-                            houseId = Convert.ToInt32(result);
-                        }
-                    }
-
-                    if (houseId > 0)
-                    {
-                        string getUsage = @"
-                            SELECT COALESCE(SUM(ul.energy_consumed_kwh), 0) 
-                            FROM usage_logs ul
-                            JOIN appliances a ON ul.appliance_id = a.id
-                            WHERE a.user_id = (SELECT User_idUser FROM Houses WHERE idHouses = @houseId)
-                              AND MONTH(ul.start_time) = MONTH(NOW()) AND YEAR(ul.start_time) = YEAR(NOW())";
-                        using (MySqlCommand cmd = new MySqlCommand(getUsage, conn))
-                        {
-                            cmd.Parameters.AddWithValue("@houseId", houseId);
-                            object result = cmd.ExecuteScalar();
-                            if (result != null && result != DBNull.Value)
+                            while (reader.Read())
                             {
-                                currentMonthUnits = Convert.ToDecimal(result);
+                                predictions.Add(new Prediction
+                                {
+                                    Id = reader.GetInt32("id"),
+                                    UserId = reader.GetInt32("user_id"),
+                                    HouseId = reader.GetInt32("house_id"),
+                                    PredictedMonth = reader.GetDateTime("predicted_month"),
+                                    PredictedUnits = reader.GetDecimal("predicted_units"),
+                                    PredictedAmount = reader.GetDecimal("predicted_amount"),
+                                    Confidence = reader.GetDecimal("confidence")
+                                });
                             }
                         }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error fetching predictions: {ex.Message}");
+            }
+            return predictions;
+        }
 
-                if (houseId > 0)
+        public List<Prediction> GetHousePredictions(int houseId)
+        {
+            var predictions = new List<Prediction>();
+            try
+            {
+                using (MySqlConnection conn = DBHelper.GetConnection())
                 {
-                    // Predict 15% increase for the next month
-                    float predictedUnits = currentMonthUnits > 0 ? (float)currentMonthUnits * 1.15f : 150.0f;
-                    decimal predictedBill = Utils.TariffCalculator.CalculateBill((decimal)predictedUnits);
-
-                    Prediction prediction = new Prediction
+                    conn.Open();
+                    string query = @"SELECT id, user_id, house_id, predicted_month, predicted_units, predicted_amount, confidence 
+                                     FROM predictions WHERE house_id = @houseId ORDER BY predicted_month DESC";
+                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
-                        Month = DateTime.Now.Month == 12 ? 1 : DateTime.Now.Month + 1,
-                        Year = DateTime.Now.Month == 12 ? DateTime.Now.Year + 1 : DateTime.Now.Year,
+                        cmd.Parameters.AddWithValue("@houseId", houseId);
+                        using (MySqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                predictions.Add(new Prediction
+                                {
+                                    Id = reader.GetInt32("id"),
+                                    UserId = reader.GetInt32("user_id"),
+                                    HouseId = reader.GetInt32("house_id"),
+                                    PredictedMonth = reader.GetDateTime("predicted_month"),
+                                    PredictedUnits = reader.GetDecimal("predicted_units"),
+                                    PredictedAmount = reader.GetDecimal("predicted_amount"),
+                                    Confidence = reader.GetDecimal("confidence")
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error fetching predictions: {ex.Message}");
+            }
+            return predictions;
+        }
+
+        public Prediction GeneratePrediction(int userId, int houseId)
+        {
+            try
+            {
+                using (MySqlConnection conn = DBHelper.GetConnection())
+                {
+                    conn.Open();
+                    
+                    // Get total consumption from last 30 days
+                    string avgQuery = @"SELECT COALESCE(SUM(kwh_consumed), 0) FROM daily_logs 
+                                        WHERE house_id = @houseId AND log_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
+                    
+                    decimal monthlyConsumption = 0;
+                    using (MySqlCommand cmd = new MySqlCommand(avgQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@houseId", houseId);
+                        object result = cmd.ExecuteScalar();
+                        if (result != null && result != DBNull.Value)
+                        {
+                            monthlyConsumption = Convert.ToDecimal(result);
+                        }
+                    }
+
+                    // Fallback if no logs
+                    if (monthlyConsumption == 0)
+                    {
+                        monthlyConsumption = 150m; // Default monthly units
+                    }
+
+                    // Calculate prediction (add 10% buffer for seasonal variation)
+                    decimal predictedUnits = monthlyConsumption * 1.1m;
+                    decimal predictedAmount = Utils.TariffCalculator.CalculateBill(predictedUnits);
+
+                    var prediction = new Prediction
+                    {
+                        UserId = userId,
+                        HouseId = houseId,
+                        PredictedMonth = DateTime.Now.AddMonths(1),
                         PredictedUnits = predictedUnits,
-                        predictedAmount = (float)predictedBill,
-                        Houses_idHouses = houseId
+                        PredictedAmount = predictedAmount,
+                        Confidence = 85m
                     };
 
-                    _repo.SavePrediction(prediction);
+                    // Save to DB
+                    string saveQuery = @"INSERT INTO predictions (user_id, house_id, predicted_month, predicted_units, predicted_amount, confidence)
+                                         VALUES (@userId, @houseId, @month, @units, @amount, @confidence)
+                                         ON DUPLICATE KEY UPDATE
+                                            predicted_units = @units, predicted_amount = @amount, confidence = @confidence";
+                    using (MySqlCommand cmd = new MySqlCommand(saveQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@userId", userId);
+                        cmd.Parameters.AddWithValue("@houseId", houseId);
+                        cmd.Parameters.AddWithValue("@month", new DateTime(prediction.PredictedMonth.Year, prediction.PredictedMonth.Month, 1));
+                        cmd.Parameters.AddWithValue("@units", prediction.PredictedUnits);
+                        cmd.Parameters.AddWithValue("@amount", prediction.PredictedAmount);
+                        cmd.Parameters.AddWithValue("@confidence", prediction.Confidence);
+                        cmd.ExecuteNonQuery();
+                    }
+
                     return prediction;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Continue to static fallback
+                Console.WriteLine($"Error generating prediction: {ex.Message}");
+                return null;
             }
-
-            // Static fallback prediction
-            return new Prediction
-            {
-                Month = DateTime.Now.Month == 12 ? 1 : DateTime.Now.Month + 1,
-                Year = DateTime.Now.Month == 12 ? DateTime.Now.Year + 1 : DateTime.Now.Year,
-                PredictedUnits = 180.5f,
-                predictedAmount = (float)Utils.TariffCalculator.CalculateBill(180.5m),
-                Houses_idHouses = 1
-            };
         }
     }
 }

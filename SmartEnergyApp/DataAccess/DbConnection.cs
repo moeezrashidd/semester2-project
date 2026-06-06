@@ -9,7 +9,8 @@ namespace SmartEnergyApp.DataAccess
 
         public DbConnection()
         {
-            _connectionString = ConfigurationManager.ConnectionStrings["MySqlConn"].ConnectionString;
+            _connectionString = ConfigurationManager.ConnectionStrings["MySqlConn"]?.ConnectionString 
+                ?? "Server=localhost;Port=3306;Database=smartenergy;Uid=root;Pwd=root;SslMode=None;AllowPublicKeyRetrieval=True;";
         }
 
         public MySqlConnection GetConnection()

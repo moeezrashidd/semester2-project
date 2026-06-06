@@ -1,18 +1,25 @@
-using System.Collections.Generic;
+using System;
 
 namespace SmartEnergyApp.Models
 {
     public class Appliance
     {
-        public int idappliances { get; set; }
+        public int Id { get; set; }
+        public int UserId { get; set; }
+        public int HouseId { get; set; }
+        public int? CategoryId { get; set; }
         public string Name { get; set; }
-        public int Quantity { get; set; }
-        public int PowerWatts { get; set; }
-        public int applianceCategories_idapplianceCategories { get; set; }
-        public int Houses_idHouses { get; set; }
-        
-        public ApplianceCategory Category { get; set; }
-        public House House { get; set; }
-        public List<UsageLog> UsageLogs { get; set; } = new List<UsageLog>();
+        public string Type { get; set; }
+        public decimal PowerRatingWatts { get; set; }
+        public decimal Wattage
+        {
+            get { return PowerRatingWatts; }
+            set { PowerRatingWatts = value; }
+        }
+        public decimal AvgDailyHours { get; set; }
+        public bool IsActive { get; set; }
+        public bool SchedulerEnabled { get; set; }
+        public int SchedulerIntervalMinutes { get; set; } = 60;
+        public DateTime CreatedAt { get; set; }
     }
 }

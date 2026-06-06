@@ -1,8 +1,10 @@
-DROP DATABASE IF EXISTS smartenergy;
-CREATE DATABASE smartenergy;
+-- SmartEnergyApp Database Schema for MySQL 8.0
+
+CREATE DATABASE IF NOT EXISTS smartenergy;
 USE smartenergy;
 
-CREATE TABLE users (
+-- 1. users
+CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
@@ -13,36 +15,87 @@ CREATE TABLE users (
     INDEX idx_email (email)
 );
 
-CREATE TABLE tariff_slabs (
+-- 2. tariff_types (Residential, Commercial, Industrial)
+CREATE TABLE IF NOT EXISTS tariff_types (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(45) NOT NULL,
+    description VARCHAR(45)
+);
+
+-- 3. tariff_slabs
+CREATE TABLE IF NOT EXISTS tariff_slabs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     slab_name VARCHAR(50) NOT NULL,
-    min_units DECIMAL(10,2) NOT NULL,
-    max_units DECIMAL(10,2) NULL,
-    rate_per_unit DECIMAL(10,2) NOT NULL,
-    CONSTRAINT chk_units CHECK (max_units IS NULL OR max_units > min_units)
+    min_units DECIMAL(10, 2) NOT NULL,
+    max_units DECIMAL(10, 2) NULL,
+    rate_per_unit DECIMAL(10, 2) NOT NULL,
+    tariff_type_id INT,
+    CONSTRAINT chk_units CHECK (max_units IS NULL OR max_units > min_units),
+    FOREIGN KEY (tariff_type_id) REFERENCES tariff_types(id)
 );
 
-CREATE TABLE appliances (
+-- 4. appliance_categories
+CREATE TABLE IF NOT EXISTS appliance_categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    category_name VARCHAR(45) NOT NULL
+);
+
+-- 5. houses (user owns multiple houses)
+CREATE TABLE IF NOT EXISTS houses (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    name VARCHAR(100) NOT NULL,
-    type VARCHAR(50) NOT NULL,
-    power_rating_watts DECIMAL(10,2) NOT NULL,
-    is_active TINYINT DEFAULT 1,
+    house_name VARCHAR(45) NOT NULL,
+    meter_number VARCHAR(45),
+    address VARCHAR(100),
+    tariff_type_id INT,
+    monthly_budget DECIMAL(10,2) DEFAULT 0,
+    scheduler_mode VARCHAR(10) DEFAULT 'DAILY',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT chk_power_rating CHECK (power_rating_watts > 0),
-    INDEX idx_user_id (user_id)
+    FOREIGN KEY (tariff_type_id) REFERENCES tariff_types(id)
 );
 
-CREATE TABLE usage_logs (
+-- 6. meters (one meter per house)
+CREATE TABLE IF NOT EXISTS meters (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    house_id INT NOT NULL,
+    meter_serial VARCHAR(45) NOT NULL,
+    current_reading DECIMAL(10,2) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (house_id) REFERENCES houses(id) ON DELETE CASCADE
+);
+
+-- 7. appliances
+CREATE TABLE IF NOT EXISTS appliances (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    house_id INT NOT NULL,
+    category_id INT,
+    name VARCHAR(100) NOT NULL,
+    type VARCHAR(50) NOT NULL,
+    power_rating_watts DECIMAL(10, 2) NOT NULL,
+    avg_daily_hours DECIMAL(10, 2) DEFAULT 0,
+    is_active TINYINT(1) DEFAULT 1,
+    scheduler_enabled TINYINT(1) DEFAULT 0,
+    scheduler_interval_minutes INT DEFAULT 60,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (house_id) REFERENCES houses(id) ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES appliance_categories(id),
+    CONSTRAINT chk_power_rating CHECK (power_rating_watts > 0),
+    INDEX idx_user_id (user_id),
+    INDEX idx_house_id (house_id)
+);
+
+-- 8. usage_logs
+CREATE TABLE IF NOT EXISTS usage_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     appliance_id INT NOT NULL,
     user_id INT NOT NULL,
     start_time DATETIME NOT NULL,
     end_time DATETIME NOT NULL,
-    duration_minutes DECIMAL(10,2) NOT NULL,
-    energy_consumed_kwh DECIMAL(10,4) NOT NULL,
+    duration_minutes DECIMAL(10, 2) NOT NULL,
+    energy_consumed_kwh DECIMAL(10, 4) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (appliance_id) REFERENCES appliances(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -54,19 +107,23 @@ CREATE TABLE usage_logs (
     INDEX idx_log_start_time (start_time)
 );
 
-CREATE TABLE monthly_summary (
+-- 9. monthly_summary
+CREATE TABLE IF NOT EXISTS monthly_summary (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
+    house_id INT,
     billing_month DATE NOT NULL,
-    total_energy_kwh DECIMAL(10,2) NOT NULL DEFAULT 0,
-    estimated_cost DECIMAL(10,2) NOT NULL DEFAULT 0,
+    total_energy_kwh DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    estimated_cost DECIMAL(10, 2) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE KEY uq_user_month (user_id, billing_month),
+    FOREIGN KEY (house_id) REFERENCES houses(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_user_house_month (user_id, house_id, billing_month),
     INDEX idx_summary_month (billing_month)
 );
 
-CREATE TABLE deleted_logs_history (
+-- 10. deleted_logs_history
+CREATE TABLE IF NOT EXISTS deleted_logs_history (
     id INT AUTO_INCREMENT PRIMARY KEY,
     log_id INT NOT NULL,
     appliance_id INT NOT NULL,
@@ -77,168 +134,190 @@ CREATE TABLE deleted_logs_history (
     INDEX idx_deleted_appliance_id (appliance_id)
 );
 
-CREATE TABLE predictions (
+-- 11. predictions
+CREATE TABLE IF NOT EXISTS predictions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    predicted_bill DECIMAL(10,2) NOT NULL,
-    predicted_units DECIMAL(10,2) NOT NULL,
-    month DATE NOT NULL,
-    confidence DECIMAL(5,2) DEFAULT 85.00,
+    house_id INT,
+    predicted_month DATE NOT NULL,
+    predicted_units DECIMAL(10, 2) NOT NULL,
+    predicted_amount DECIMAL(10, 2) NOT NULL,
+    confidence DECIMAL(5, 2) DEFAULT 85.00,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    INDEX idx_pred_user_month (user_id, month)
+    FOREIGN KEY (house_id) REFERENCES houses(id) ON DELETE CASCADE,
+    UNIQUE KEY uk_user_house_month (user_id, house_id, predicted_month)
 );
 
-CREATE TABLE recommendations (
+-- 12. recommendations
+CREATE TABLE IF NOT EXISTS recommendations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
+    house_id INT,
     recommendation_text TEXT NOT NULL,
-    savings_estimate DECIMAL(10,2),
-    recommendation_date DATE NOT NULL,
+    potential_savings DECIMAL(10, 2),
+    priority VARCHAR(20) DEFAULT 'MEDIUM',
     is_implemented TINYINT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    INDEX idx_rec_user_date (user_id, recommendation_date)
+    FOREIGN KEY (house_id) REFERENCES houses(id) ON DELETE CASCADE
 );
+
+-- 13. usage_schedules
+CREATE TABLE IF NOT EXISTS usage_schedules (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appliance_id INT NOT NULL,
+    start_time VARCHAR(10) NOT NULL,
+    end_time VARCHAR(10) NOT NULL,
+    days_of_week VARCHAR(100) NOT NULL,
+    is_active TINYINT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (appliance_id) REFERENCES appliances(id) ON DELETE CASCADE
+);
+
+-- 14. daily_logs
+CREATE TABLE IF NOT EXISTS daily_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    house_id INT NOT NULL,
+    meter_id INT,
+    log_date DATE NOT NULL,
+    kwh_consumed DECIMAL(10, 4) NOT NULL,
+    total_cost DECIMAL(10, 2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (house_id) REFERENCES houses(id) ON DELETE CASCADE,
+    FOREIGN KEY (meter_id) REFERENCES meters(id) ON DELETE SET NULL,
+    INDEX idx_log_date (log_date)
+);
+
+-- 15. budget_alerts
+CREATE TABLE IF NOT EXISTS budget_alerts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    house_id INT NOT NULL,
+    cumulative_cost DECIMAL(10, 2) NOT NULL,
+    budget_threshold DECIMAL(10, 2) NOT NULL,
+    percent_used DECIMAL(5, 2) NOT NULL,
+    is_triggered TINYINT DEFAULT 0,
+    triggered_at DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (house_id) REFERENCES houses(id) ON DELETE CASCADE
+);
+
+-- 16. Triggers
 
 DELIMITER //
 
-DROP TRIGGER IF EXISTS before_usage_insert//
+-- before_usage_insert: validates hours between 0-24 (duration_minutes between 0 and 1440)
 CREATE TRIGGER before_usage_insert
 BEFORE INSERT ON usage_logs
 FOR EACH ROW
 BEGIN
     IF NEW.duration_minutes < 0 OR NEW.duration_minutes > 1440 THEN
-        SIGNAL SQLSTATE '45000' 
+        SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Duration must be between 0 and 24 hours (1440 minutes).';
     END IF;
-END//
+END //
 
-DROP TRIGGER IF EXISTS after_usage_insert//
+-- after_usage_insert: automatically updates/inserts monthly_summary
 CREATE TRIGGER after_usage_insert
 AFTER INSERT ON usage_logs
 FOR EACH ROW
 BEGIN
     DECLARE v_billing_month DATE;
+    DECLARE v_house_id INT;
     SET v_billing_month = DATE_FORMAT(NEW.start_time, '%Y-%m-01');
+    SELECT house_id INTO v_house_id FROM appliances WHERE id = NEW.appliance_id LIMIT 1;
 
-    INSERT INTO monthly_summary (user_id, billing_month, total_energy_kwh, estimated_cost)
-    VALUES (NEW.user_id, v_billing_month, NEW.energy_consumed_kwh, 0)
-    ON DUPLICATE KEY UPDATE 
+    INSERT INTO monthly_summary (user_id, house_id, billing_month, total_energy_kwh, estimated_cost)
+    VALUES (NEW.user_id, v_house_id, v_billing_month, NEW.energy_consumed_kwh, 0)
+    ON DUPLICATE KEY UPDATE
         total_energy_kwh = total_energy_kwh + NEW.energy_consumed_kwh;
-END//
+END //
 
-DROP TRIGGER IF EXISTS after_usage_delete//
+-- after_usage_delete: archives deleted rows into deleted_logs_history
 CREATE TRIGGER after_usage_delete
 AFTER DELETE ON usage_logs
 FOR EACH ROW
 BEGIN
     INSERT INTO deleted_logs_history (log_id, appliance_id, user_id, deleted_at, reason)
     VALUES (OLD.id, OLD.appliance_id, OLD.user_id, NOW(), 'Deleted via trigger');
-END//
+END //
 
 DELIMITER ;
 
-INSERT INTO tariff_slabs (slab_name, min_units, max_units, rate_per_unit) VALUES
-('Lifeline', 0, 50, 3.95),
-('Low Usage', 51, 100, 7.74),
-('Moderate Usage', 101, 200, 10.06),
-('High Usage', 201, NULL, 14.63);
+-- Seed Data
 
+-- Insert 3 Tariff Types
+INSERT INTO tariff_types (name, description) VALUES
+('Residential', 'Home/residential usage'),
+('Commercial', 'Business/commercial usage'),
+('Industrial', 'Industrial/factory usage');
+
+-- Insert 4 Tariff Slabs (linked to Residential type)
+INSERT INTO tariff_slabs (slab_name, min_units, max_units, rate_per_unit, tariff_type_id) VALUES
+('Lifeline', 0, 50, 3.95, 1),
+('Low Usage', 51, 100, 7.74, 1),
+('Moderate Usage', 101, 200, 10.06, 1),
+('High Usage', 201, NULL, 14.63, 1);
+
+-- Insert 5 Appliance Categories
+INSERT INTO appliance_categories (category_name) VALUES
+('Cooling'),
+('Heating'),
+('Lighting'),
+('Kitchen'),
+('Laundry');
+
+-- Insert 1 Test User
 INSERT INTO users (username, password_hash, email) VALUES
-('testuser', 'testuser', 'testuser@example.com'),
-('john_doe', 'pbkdf2:sha256:260000$johnhash2', 'john.doe@email.com'),
-('jane_smith', 'pbkdf2:sha256:260000$janehash3', 'jane.smith@email.com'),
-('bob_wilson', 'pbkdf2:sha256:260000$bobhash4', 'bob.wilson@email.com'),
-('alice_brown', 'pbkdf2:sha256:260000$alicehash5', 'alice.brown@email.com'),
-('raj_patel', 'pbkdf2:sha256:260000$rajhash6', 'raj.patel@email.com');
+('testuser', 'hashed_password_placeholder', 'testuser@example.com');
 
-INSERT INTO appliances (user_id, name, type, power_rating_watts) VALUES
-(1, 'Living Room AC', 'Air Conditioner', 1500.00),
-(1, 'Kitchen Refrigerator', 'Refrigerator', 400.00),
-(1, 'Master Bedroom Heater', 'Heater', 2000.00),
-(1, 'LED TV 55 Inch', 'Television', 120.00),
-(1, 'Washing Machine', 'Washer', 800.00),
-(2, 'Living Room AC', 'Air Conditioner', 1800.00),
-(2, 'Kitchen Refrigerator', 'Refrigerator', 450.00),
-(2, 'TV Samsung 65 Inch', 'Television', 150.00),
-(2, 'Water Heater', 'Heater', 2500.00),
-(2, 'Microwave Oven', 'Kitchen Appliance', 1200.00),
-(2, 'Ceiling Fan', 'Fan', 75.00),
-(3, 'Split AC', 'Air Conditioner', 1200.00),
-(3, 'Mini Refrigerator', 'Refrigerator', 250.00),
-(3, 'Laptop and Monitor', 'Electronics', 200.00),
-(3, 'Air Fryer', 'Kitchen Appliance', 1400.00),
-(3, 'LED Lights 5 Units', 'Lighting', 50.00),
-(4, 'Central AC', 'Air Conditioner', 3500.00),
-(4, 'Double Door Fridge', 'Refrigerator', 600.00),
-(4, 'Home Theater', 'Television', 400.00),
-(4, 'Pool Pump', 'Other', 1500.00),
-(4, 'Electric Oven', 'Kitchen Appliance', 3000.00),
-(4, 'Water Purifier', 'Other', 100.00),
-(5, 'Desk Fan', 'Fan', 50.00),
-(5, 'Small Refrigerator', 'Refrigerator', 300.00),
-(5, 'LED TV 40 Inch', 'Television', 80.00),
-(5, 'Rice Cooker', 'Kitchen Appliance', 600.00),
-(5, 'Table Lamp', 'Lighting', 40.00),
-(6, 'Window AC', 'Air Conditioner', 1400.00),
-(6, 'Refrigerator', 'Refrigerator', 350.00),
-(6, 'Ceiling Fans 3 Units', 'Fan', 200.00),
-(6, 'Computer Setup', 'Electronics', 300.00),
-(6, 'Geyser', 'Heater', 2000.00);
+-- Insert 1 Sample House
+INSERT INTO houses (user_id, house_name, meter_number, address, tariff_type_id, monthly_budget, scheduler_mode) VALUES
+(1, 'My Home', 'MTR-001', '123 Main Street', 1, 5000.00, 'DAILY');
 
-INSERT INTO usage_logs (appliance_id, user_id, start_time, end_time, duration_minutes, energy_consumed_kwh) VALUES
-(1, 1, '2026-05-01 10:00:00', '2026-05-01 18:00:00', 480.00, 12.00),
-(2, 1, '2026-05-01 00:00:00', '2026-05-01 23:59:00', 1439.00, 9.59),
-(3, 1, '2026-05-01 06:00:00', '2026-05-01 07:30:00', 90.00, 3.00),
-(4, 1, '2026-05-01 20:00:00', '2026-05-01 23:00:00', 180.00, 0.36),
-(5, 1, '2026-05-02 09:00:00', '2026-05-02 10:30:00', 90.00, 1.20),
-(6, 2, '2026-05-01 09:00:00', '2026-05-01 17:00:00', 480.00, 14.40),
-(7, 2, '2026-05-01 00:00:00', '2026-05-01 23:59:00', 1439.00, 10.79),
-(8, 2, '2026-05-01 19:00:00', '2026-05-01 22:00:00', 180.00, 0.45),
-(9, 2, '2026-05-01 06:30:00', '2026-05-01 07:00:00', 30.00, 1.25),
-(10, 2, '2026-05-01 12:30:00', '2026-05-01 12:35:00', 5.00, 0.10),
-(11, 2, '2026-05-01 15:00:00', '2026-05-01 22:00:00', 420.00, 0.53),
-(12, 3, '2026-05-01 14:00:00', '2026-05-01 22:00:00', 480.00, 9.60),
-(13, 3, '2026-05-01 00:00:00', '2026-05-01 23:59:00', 1439.00, 6.00),
-(14, 3, '2026-05-01 10:00:00', '2026-05-01 18:00:00', 480.00, 1.60),
-(15, 3, '2026-05-01 19:30:00', '2026-05-01 19:45:00', 15.00, 0.35),
-(16, 3, '2026-05-01 19:00:00', '2026-05-01 23:00:00', 240.00, 0.20),
-(17, 4, '2026-05-01 08:00:00', '2026-05-01 20:00:00', 720.00, 42.00),
-(18, 4, '2026-05-01 00:00:00', '2026-05-01 23:59:00', 1439.00, 14.39),
-(19, 4, '2026-05-01 18:00:00', '2026-05-01 22:00:00', 240.00, 1.60),
-(20, 4, '2026-05-01 10:00:00', '2026-05-01 14:00:00', 240.00, 6.00),
-(21, 4, '2026-05-01 13:00:00', '2026-05-01 14:00:00', 60.00, 3.00),
-(22, 4, '2026-05-01 00:00:00', '2026-05-01 23:59:00', 1439.00, 2.40),
-(23, 5, '2026-05-01 12:00:00', '2026-05-01 20:00:00', 480.00, 0.40),
-(24, 5, '2026-05-01 00:00:00', '2026-05-01 23:59:00', 1439.00, 7.20),
-(25, 5, '2026-05-01 19:00:00', '2026-05-01 22:00:00', 180.00, 0.24),
-(26, 5, '2026-05-01 08:00:00', '2026-05-01 08:30:00', 30.00, 0.30),
-(27, 5, '2026-05-01 19:00:00', '2026-05-01 23:00:00', 240.00, 0.16),
-(28, 6, '2026-05-01 11:00:00', '2026-05-01 17:00:00', 360.00, 8.40),
-(29, 6, '2026-05-01 00:00:00', '2026-05-01 23:59:00', 1439.00, 8.39),
-(30, 6, '2026-05-01 07:00:00', '2026-05-01 23:00:00', 960.00, 3.20),
-(31, 6, '2026-05-01 09:00:00', '2026-05-01 17:00:00', 480.00, 2.40),
-(32, 6, '2026-05-01 06:30:00', '2026-05-01 07:00:00', 30.00, 1.00);
+-- Insert 1 Sample Meter
+INSERT INTO meters (house_id, meter_serial, current_reading) VALUES
+(1, 'MTR-SERIAL-001', 0.00);
 
-INSERT INTO predictions (user_id, predicted_bill, predicted_units, month, confidence) VALUES
-(1, 285.50, 26.15, '2026-06-01', 87.50),
-(2, 298.75, 27.52, '2026-06-01', 86.20),
-(3, 195.30, 17.75, '2026-06-01', 89.00),
-(4, 725.00, 69.39, '2026-06-01', 91.50),
-(5, 92.50, 8.30, '2026-06-01', 94.00),
-(6, 258.40, 23.39, '2026-06-01', 88.75);
+-- Insert 5 Appliances linked to the test user and house
+INSERT INTO appliances (user_id, house_id, category_id, name, type, power_rating_watts, avg_daily_hours) VALUES
+(1, 1, 1, 'Living Room AC', 'Air Conditioner', 1500.00, 8.00),
+(1, 1, 4, 'Kitchen Refrigerator', 'Refrigerator', 400.00, 24.00),
+(1, 1, 2, 'Master Bedroom Heater', 'Heater', 2000.00, 4.00),
+(1, 1, 3, 'LED TV 55 Inch', 'Television', 120.00, 6.00),
+(1, 1, 5, 'Washing Machine', 'Washer', 800.00, 1.50);
 
-INSERT INTO recommendations (user_id, recommendation_text, savings_estimate, recommendation_date, is_implemented) VALUES
-(1, 'Run AC during off-peak hours (10 PM - 6 AM) to save up to 30 percent on cooling costs', 45.50, '2026-05-15', 0),
-(1, 'Replace old refrigerator with 5-star rated model', 35.00, '2026-05-15', 0),
-(2, 'Reduce water heater usage from 30 to 15 minutes daily', 22.50, '2026-05-15', 0),
-(2, 'Switch to LED lights throughout the house', 18.00, '2026-05-15', 0),
-(3, 'Unplug laptop and monitor when not in use', 8.50, '2026-05-15', 1),
-(3, 'Use air fryer instead of microwave for small meals', 5.20, '2026-05-15', 0),
-(4, 'Schedule pool pump to run only 4 hours during off-peak times', 65.00, '2026-05-15', 0),
-(4, 'Clean AC filters monthly to improve efficiency by 15 percent', 42.00, '2026-05-15', 0),
-(5, 'Replace desk fan with ceiling fan for better air circulation', 12.00, '2026-05-15', 0),
-(5, 'Turn off TV when not watching instead of standby mode', 4.50, '2026-05-15', 1),
-(6, 'Set AC temperature to 24 degrees Celsius instead of 20', 28.00, '2026-05-15', 0),
-(6, 'Use computer power saving mode when idle', 6.80, '2026-05-15', 0);
+-- Insert sample predictions
+INSERT INTO predictions (user_id, house_id, predicted_month, predicted_units, predicted_amount, confidence) VALUES
+(1, 1, '2026-07-01', 280.50, 2815.00, 87.50),
+(1, 1, '2026-08-01', 295.75, 2958.00, 85.00);
+
+-- Insert sample recommendations
+INSERT INTO recommendations (user_id, house_id, recommendation_text, potential_savings, priority) VALUES
+(1, 1, 'Replace AC filter monthly to improve efficiency', 150.00, 'HIGH'),
+(1, 1, 'Use LED bulbs instead of incandescent lights', 200.00, 'HIGH'),
+(1, 1, 'Set thermostat 2 degrees lower during night hours', 180.00, 'MEDIUM');
+
+-- Insert sample usage schedules
+INSERT INTO usage_schedules (appliance_id, start_time, end_time, days_of_week, is_active) VALUES
+(1, '09:00', '17:00', 'Monday,Tuesday,Wednesday,Thursday,Friday', 1),
+(2, '00:00', '23:59', 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday', 1);
+
+-- Insert sample daily logs
+INSERT INTO daily_logs (user_id, house_id, meter_id, log_date, kwh_consumed, total_cost) VALUES
+(1, 1, 1, '2026-06-01', 12.50, 125.00),
+(1, 1, 1, '2026-06-02', 15.30, 153.00),
+(1, 1, 1, '2026-06-03', 10.80, 108.00);
+
+-- Insert sample budget alerts
+INSERT INTO budget_alerts (user_id, house_id, cumulative_cost, budget_threshold, percent_used, is_triggered, triggered_at) VALUES
+(1, 1, 250.00, 500.00, 50.00, 0, '2026-06-01 10:00:00'),
+(1, 1, 450.00, 500.00, 90.00, 1, '2026-06-05 10:00:00');
+
+-- Migration: Add scheduler columns to existing appliances table
+-- Run this if the table already exists without these columns:
+-- ALTER TABLE appliances ADD COLUMN scheduler_enabled TINYINT(1) DEFAULT 0 AFTER is_active;
+-- ALTER TABLE appliances ADD COLUMN scheduler_interval_minutes INT DEFAULT 60 AFTER scheduler_enabled;
