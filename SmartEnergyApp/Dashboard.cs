@@ -4,7 +4,9 @@ using System.Drawing;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 using SmartEnergyApp.DataAccess;
+using SmartEnergyApp.Services;
 using SmartEnergyApp.Utils;
+
 
 namespace SmartEnergyApp
 {
@@ -13,13 +15,21 @@ namespace SmartEnergyApp
         private int _userId;
         private Timer _refreshTimer;
 
+        private readonly PredictionService _predictionService;
+        private readonly RecommendationService _recommendationService;
+
+
         public Dashboard(int userId)
         {
             InitializeComponent();
             _userId = userId;
+
+            _predictionService = new PredictionService();
+            _recommendationService = new RecommendationService();
             
             // Set up timer
             _refreshTimer = new Timer();
+
             _refreshTimer.Interval = 5000; // 5 seconds
             _refreshTimer.Tick += RefreshTimer_Tick;
             _refreshTimer.Start();
@@ -43,14 +53,15 @@ namespace SmartEnergyApp
                 {
                     conn.Open();
 
-                    // 1. Total Units Consumed for current month
+                    // 1. Total Units Consumed for current month (from UsageLogs)
                     string unitsQuery = @"
-                        SELECT IFNULL(total_energy_kwh, 0) as total, IFNULL(estimated_cost, 0) as cost 
-                        FROM monthly_summary 
-                        WHERE user_id = @userId AND DATE_FORMAT(billing_month, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')";
+                        SELECT IFNULL(SUM(ul.UnitsConsumed), 0) as total 
+                        FROM UsageLogs ul
+                        JOIN appliances a ON ul.appliances_idappliances = a.idappliances
+                        JOIN Houses h ON a.Houses_idHouses = h.idHouses
+                        WHERE h.User_idUser = @userId AND MONTH(ul.UsageDate) = MONTH(NOW()) AND YEAR(ul.UsageDate) = YEAR(NOW())";
                     
                     decimal totalUnits = 0;
-                    decimal estBill = 0;
 
                     using (MySqlCommand cmd = new MySqlCommand(unitsQuery, conn))
                     {
@@ -60,13 +71,16 @@ namespace SmartEnergyApp
                             if (reader.Read())
                             {
                                 totalUnits = reader.GetDecimal("total");
-                                estBill = reader.GetDecimal("cost");
                             }
                         }
                     }
 
                     // 2. Appliance Count
-                    string applianceQuery = "SELECT COUNT(*) FROM appliances WHERE user_id = @userId";
+                    string applianceQuery = @"
+                        SELECT COUNT(*) 
+                        FROM appliances a
+                        JOIN Houses h ON a.Houses_idHouses = h.idHouses
+                        WHERE h.User_idUser = @userId";
                     int applianceCount = 0;
                     using (MySqlCommand cmd = new MySqlCommand(applianceQuery, conn))
                     {
@@ -94,13 +108,43 @@ namespace SmartEnergyApp
                     lblApplianceCount.Text = applianceCount.ToString();
                     lblLastUpdated.Text = $"Last Updated: {DateTime.Now.ToString("HH:mm:ss")}";
 
+                    // 3. Prediction & recommendations (Smart Insights)
+                    var prediction = _predictionService.GetPredictionForUser(_userId);
+                    if (prediction != null)
+                    {
+                        lblForecastValue.Text =
+                            $"{prediction.Month:D2}/{prediction.Year} - {prediction.PredictedUnits:0.##} kWh (Rs. {prediction.predictedAmount:0.##})";
+                    }
+                    else
+                    {
+                        lblForecastValue.Text = "No forecast available";
+                    }
+
+                    var recs = _recommendationService.GetRecommendationsForUser(_userId);
+                    if (recs != null && recs.Count > 0)
+                    {
+                        int take = Math.Min(3, recs.Count);
+                        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                        for (int i = 0; i < take; i++)
+                        {
+                            sb.AppendLine($"[{recs[i].priority}] {recs[i].message}");
+                        }
+                        lblRecValue.Text = sb.ToString().TrimEnd();
+                    }
+                    else
+                    {
+                        lblRecValue.Text = "Loading tips...";
+                    }
+
                     // 5. Chart Data (Appliance-wise consumption)
                     string chartQuery = @"
-                        SELECT a.name, SUM(u.energy_consumed_kwh) as consumption 
-                        FROM usage_logs u 
-                        JOIN appliances a ON u.appliance_id = a.id 
-                        WHERE u.user_id = @userId 
-                        GROUP BY a.name";
+
+                        SELECT a.Name as name, SUM(ul.UnitsConsumed) as consumption 
+                        FROM UsageLogs ul 
+                        JOIN appliances a ON ul.appliances_idappliances = a.idappliances 
+                        JOIN Houses h ON a.Houses_idHouses = h.idHouses
+                        WHERE h.User_idUser = @userId 
+                        GROUP BY a.Name";
 
                     using (MySqlCommand cmd = new MySqlCommand(chartQuery, conn))
                     {
@@ -119,6 +163,7 @@ namespace SmartEnergyApp
                             chartAppliances.DataBind();
                         }
                     }
+
                 }
             }
             catch (Exception)
@@ -163,12 +208,15 @@ namespace SmartEnergyApp
 
         private void btnHouses_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Houses module coming soon!", "Smart Energy App", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            HousesForm hf = new HousesForm(_userId);
+            hf.ShowDialog();
+            LoadDashboardData();
         }
 
         private void btnTariffs_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Tariff Rates module coming soon!", "Smart Energy App", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            TariffsForm tf = new TariffsForm();
+            tf.ShowDialog();
         }
 
         private void panelAppliances_Paint(object sender, PaintEventArgs e)

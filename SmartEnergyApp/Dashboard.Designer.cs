@@ -194,6 +194,7 @@ namespace SmartEnergyApp
             this.panelContent.Controls.Add(this.panelBill);
             this.panelContent.Controls.Add(this.panelAppliances);
             this.panelContent.Controls.Add(this.chartAppliances);
+            this.panelContent.Controls.Add(this.panelInsights);
             // 
             // lblTitle
             // 
@@ -344,9 +345,92 @@ namespace SmartEnergyApp
             series1.Legend = "Legend1";
             series1.Name = "Consumption";
             this.chartAppliances.Series.Add(series1);
-            this.chartAppliances.Size = new System.Drawing.Size(880, 300);
+            this.chartAppliances.Size = new System.Drawing.Size(580, 300);
             this.chartAppliances.TabIndex = 6;
             this.chartAppliances.Text = "chart1";
+            // 
+            // panelInsights
+            // 
+            this.panelInsights = new UIControls.RJPanel();
+            this.lblInsightsTitle = new System.Windows.Forms.Label();
+            this.lblForecastTitle = new System.Windows.Forms.Label();
+            this.lblForecastValue = new System.Windows.Forms.Label();
+            this.lblRecTitle = new System.Windows.Forms.Label();
+            this.lblRecValue = new System.Windows.Forms.Label();
+            this.panelInsights.SuspendLayout();
+            //
+            this.panelInsights.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.panelInsights.BorderRadius = 20;
+            this.panelInsights.Controls.Add(this.lblInsightsTitle);
+            this.panelInsights.Controls.Add(this.lblForecastTitle);
+            this.panelInsights.Controls.Add(this.lblForecastValue);
+            this.panelInsights.Controls.Add(this.lblRecTitle);
+            this.panelInsights.Controls.Add(this.lblRecValue);
+            this.panelInsights.Location = new System.Drawing.Point(640, 310);
+            this.panelInsights.Name = "panelInsights";
+            this.panelInsights.Size = new System.Drawing.Size(280, 300);
+            this.panelInsights.TabIndex = 7;
+            // 
+            // lblInsightsTitle
+            // 
+            this.lblInsightsTitle.AutoSize = true;
+            this.lblInsightsTitle.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
+            this.lblInsightsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(255)))), ((int)(((byte)(218)))));
+            this.lblInsightsTitle.Location = new System.Drawing.Point(20, 15);
+            this.lblInsightsTitle.Name = "lblInsightsTitle";
+            this.lblInsightsTitle.Size = new System.Drawing.Size(167, 30);
+            this.lblInsightsTitle.TabIndex = 0;
+            this.lblInsightsTitle.Text = "Smart Insights";
+            this.lblInsightsTitle.BackColor = System.Drawing.Color.Transparent;
+            // 
+            // lblForecastTitle
+            // 
+            this.lblForecastTitle.AutoSize = true;
+            this.lblForecastTitle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.lblForecastTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(146)))), ((int)(((byte)(176)))));
+            this.lblForecastTitle.Location = new System.Drawing.Point(20, 60);
+            this.lblForecastTitle.Name = "lblForecastTitle";
+            this.lblForecastTitle.Size = new System.Drawing.Size(155, 19);
+            this.lblForecastTitle.TabIndex = 1;
+            this.lblForecastTitle.Text = "Next Month Forecast:";
+            this.lblForecastTitle.BackColor = System.Drawing.Color.Transparent;
+            // 
+            // lblForecastValue
+            // 
+            this.lblForecastValue.AutoSize = true;
+            this.lblForecastValue.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
+            this.lblForecastValue.ForeColor = System.Drawing.Color.White;
+            this.lblForecastValue.Location = new System.Drawing.Point(20, 85);
+            this.lblForecastValue.Name = "lblForecastValue";
+            this.lblForecastValue.Size = new System.Drawing.Size(220, 25);
+            this.lblForecastValue.TabIndex = 2;
+            this.lblForecastValue.Text = "Calculating forecast...";
+            this.lblForecastValue.BackColor = System.Drawing.Color.Transparent;
+            // 
+            // lblRecTitle
+            // 
+            this.lblRecTitle.AutoSize = true;
+            this.lblRecTitle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.lblRecTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(146)))), ((int)(((byte)(176)))));
+            this.lblRecTitle.Location = new System.Drawing.Point(20, 130);
+            this.lblRecTitle.Name = "lblRecTitle";
+            this.lblRecTitle.Size = new System.Drawing.Size(147, 19);
+            this.lblRecTitle.TabIndex = 3;
+            this.lblRecTitle.Text = "Recommendation:";
+            this.lblRecTitle.BackColor = System.Drawing.Color.Transparent;
+            // 
+            // lblRecValue
+            // 
+            this.lblRecValue.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblRecValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(204)))), ((int)(((byte)(214)))), ((int)(((byte)(246)))));
+            this.lblRecValue.Location = new System.Drawing.Point(20, 155);
+            this.lblRecValue.Name = "lblRecValue";
+            this.lblRecValue.Size = new System.Drawing.Size(240, 130);
+            this.lblRecValue.TabIndex = 4;
+            this.lblRecValue.Text = "Loading tips...";
+            this.lblRecValue.BackColor = System.Drawing.Color.Transparent;
+            this.panelInsights.ResumeLayout(false);
+            this.panelInsights.PerformLayout();
             
             // 
             // Dashboard
@@ -402,5 +486,11 @@ namespace SmartEnergyApp
         private System.Windows.Forms.Label lblLastUpdated;
         private System.Windows.Forms.Label lblAlert;
         private System.Windows.Forms.DataVisualization.Charting.Chart chartAppliances;
+        private UIControls.RJPanel panelInsights;
+        private System.Windows.Forms.Label lblInsightsTitle;
+        private System.Windows.Forms.Label lblForecastTitle;
+        private System.Windows.Forms.Label lblForecastValue;
+        private System.Windows.Forms.Label lblRecTitle;
+        private System.Windows.Forms.Label lblRecValue;
     }
 }

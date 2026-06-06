@@ -29,7 +29,11 @@ namespace SmartEnergyApp
                 using (MySqlConnection conn = DBHelper.GetConnection())
                 {
                     conn.Open();
-                    string query = "SELECT id, name, power_rating_watts FROM appliances WHERE user_id = @userId AND is_active = 1";
+                    string query = @"
+                        SELECT a.idappliances AS id, a.Name AS name, a.PowerWatts AS power_rating_watts 
+                        FROM appliances a
+                        JOIN Houses h ON a.Houses_idHouses = h.idHouses
+                        WHERE h.User_idUser = @userId";
                     using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@userId", _userId);
@@ -81,20 +85,14 @@ namespace SmartEnergyApp
                 {
                     conn.Open();
                     string query = @"
-                        INSERT INTO usage_logs (appliance_id, user_id, start_time, end_time, duration_minutes, energy_consumed_kwh) 
-                        VALUES (@appId, @userId, @start, @end, @duration, @energy)
-                        ON DUPLICATE KEY UPDATE 
-                            end_time = @end, 
-                            duration_minutes = @duration, 
-                            energy_consumed_kwh = @energy";
+                        INSERT INTO UsageLogs (UsageDate, HoursUsed, UnitsConsumed, appliances_idappliances) 
+                        VALUES (@usageDate, @hours, @energy, @appId)";
 
                     using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@appId", applianceId);
-                        cmd.Parameters.AddWithValue("@userId", _userId);
-                        cmd.Parameters.AddWithValue("@start", startTime);
-                        cmd.Parameters.AddWithValue("@end", endTime);
-                        cmd.Parameters.AddWithValue("@duration", durationMinutes);
+                        cmd.Parameters.AddWithValue("@usageDate", startTime.Date);
+                        cmd.Parameters.AddWithValue("@hours", hours);
                         cmd.Parameters.AddWithValue("@energy", energyKwh);
                         cmd.ExecuteNonQuery();
                     }

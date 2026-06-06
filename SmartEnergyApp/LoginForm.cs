@@ -29,7 +29,7 @@ namespace SmartEnergyApp
                 using (MySqlConnection conn = DBHelper.GetConnection())
                 {
                     conn.Open();
-                    string query = "SELECT id FROM users WHERE username = @username AND password_hash = @password";
+                    string query = "SELECT id FROM users WHERE (email = @username OR username = @username) AND password_hash = @password";
                     using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@username", username);
@@ -47,7 +47,7 @@ namespace SmartEnergyApp
                         }
                         else
                         {
-                            MessageBox.Show("Invalid username or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            MessageBox.Show("Invalid username/email or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
                     }
                 }

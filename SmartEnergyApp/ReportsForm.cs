@@ -59,15 +59,16 @@ namespace SmartEnergyApp
 
                     // Load DataGridView for appliance-wise usage
                     string queryApp = @"
-                        SELECT a.name AS 'Appliance', 
-                               SUM(ul.duration_minutes) / 60 AS 'Total Hours', 
-                               SUM(ul.energy_consumed_kwh) AS 'Total Units (kWh)'
-                        FROM usage_logs ul
-                        JOIN appliances a ON ul.appliance_id = a.id
-                        WHERE ul.user_id = @userId 
-                          AND MONTH(ul.start_time) = @month 
-                          AND YEAR(ul.start_time) = @year
-                        GROUP BY a.name";
+                        SELECT a.Name AS 'Appliance', 
+                               SUM(ul.HoursUsed) AS 'Total Hours', 
+                               SUM(ul.UnitsConsumed) AS 'Total Units (kWh)'
+                        FROM UsageLogs ul
+                        JOIN appliances a ON ul.appliances_idappliances = a.idappliances
+                        JOIN Houses h ON a.Houses_idHouses = h.idHouses
+                        WHERE h.User_idUser = @userId 
+                          AND MONTH(ul.UsageDate) = @month 
+                          AND YEAR(ul.UsageDate) = @year
+                        GROUP BY a.Name";
 
                     using (MySqlCommand cmdApp = new MySqlCommand(queryApp, conn))
                     {
@@ -85,7 +86,12 @@ namespace SmartEnergyApp
 
                     // Calculate Total Units and Estimated Bill dynamically
                     decimal totalUnits = 0;
-                    string queryTotal = "SELECT SUM(energy_consumed_kwh) FROM usage_logs WHERE user_id = @userId AND MONTH(start_time) = @month AND YEAR(start_time) = @year";
+                    string queryTotal = @"
+                        SELECT SUM(ul.UnitsConsumed) 
+                        FROM UsageLogs ul
+                        JOIN appliances a ON ul.appliances_idappliances = a.idappliances
+                        JOIN Houses h ON a.Houses_idHouses = h.idHouses
+                        WHERE h.User_idUser = @userId AND MONTH(ul.UsageDate) = @month AND YEAR(ul.UsageDate) = @year";
                     using (MySqlCommand cmdTotal = new MySqlCommand(queryTotal, conn))
                     {
                         cmdTotal.Parameters.AddWithValue("@userId", _userId);

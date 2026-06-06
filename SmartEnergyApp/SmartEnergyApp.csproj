@@ -59,11 +59,32 @@
     <Compile Include="Dashboard.Designer.cs">
       <DependentUpon>Dashboard.cs</DependentUpon>
     </Compile>
+    <Compile Include="HousesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="HousesForm.Designer.cs">
+      <DependentUpon>HousesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="TariffsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="TariffsForm.Designer.cs">
+      <DependentUpon>TariffsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="UIControls\ThemeColors.cs" />
-    <Compile Include="UIControls\RJButton.cs" />
-    <Compile Include="UIControls\RJTextBox.cs" />
-    <Compile Include="UIControls\RJPanel.cs" />
+    <Compile Include="UIControls\RJButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UIControls\RJTextBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UIControls\RJPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="DataAccess\DBHelper.cs" />
+    <Compile Include="DataAccess\PredictionRepository.cs" />
+    <Compile Include="DataAccess\RecommendationRepository.cs" />
+
     <Compile Include="LoginForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -139,12 +160,20 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="App.config" />
+    <Reference Include="MySql.Data">
+      <HintPath>$(UserProfile)\.nuget\packages\mysql.data\8.0.33\lib\net462\MySql.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(UserProfile)\.nuget\packages\newtonsoft.json\13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
   </ItemGroup>
+
   <ItemGroup>
-    <PackageReference Include="MySql.Data">
-      <Version>8.0.33</Version>
-    </PackageReference>
+    <Compile Include="Config\ApiConfig.cs" />
+    <Compile Include="Services\PredictionService.cs" />
+    <Compile Include="Services\RecommendationService.cs" />
   </ItemGroup>
+
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
+
