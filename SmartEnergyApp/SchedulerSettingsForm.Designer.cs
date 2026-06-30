@@ -32,7 +32,7 @@ namespace SmartEnergyApp
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.White;
+            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.lblTitle.Location = new System.Drawing.Point(25, 20);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(201, 30);
@@ -43,7 +43,7 @@ namespace SmartEnergyApp
             // 
             this.lblSelectHouse.AutoSize = true;
             this.lblSelectHouse.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.lblSelectHouse.ForeColor = System.Drawing.Color.White;
+            this.lblSelectHouse.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.lblSelectHouse.Location = new System.Drawing.Point(30, 65);
             this.lblSelectHouse.Name = "lblSelectHouse";
             this.lblSelectHouse.Size = new System.Drawing.Size(91, 19);
@@ -66,7 +66,7 @@ namespace SmartEnergyApp
             this.grpOptions.Controls.Add(this.rdoMonthly);
             this.grpOptions.Controls.Add(this.rdoDaily);
             this.grpOptions.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.grpOptions.ForeColor = System.Drawing.Color.White;
+            this.grpOptions.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.grpOptions.Location = new System.Drawing.Point(30, 130);
             this.grpOptions.Name = "grpOptions";
             this.grpOptions.Size = new System.Drawing.Size(380, 70);
@@ -102,7 +102,7 @@ namespace SmartEnergyApp
             // 
             this.lblStatus.AutoSize = true;
             this.lblStatus.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Italic);
-            this.lblStatus.ForeColor = System.Drawing.Color.LightGray;
+            this.lblStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(114)))), ((int)(((byte)(128)))));
             this.lblStatus.Location = new System.Drawing.Point(30, 210);
             this.lblStatus.Name = "lblStatus";
             this.lblStatus.Size = new System.Drawing.Size(161, 17);
@@ -111,7 +111,7 @@ namespace SmartEnergyApp
             // 
             // btnSave
             // 
-            this.btnSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.btnSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(13)))), ((int)(((byte)(148)))), ((int)(((byte)(136)))));
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnSave.ForeColor = System.Drawing.Color.White;
@@ -125,7 +125,7 @@ namespace SmartEnergyApp
             // 
             // btnRunNow
             // 
-            this.btnRunNow.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(204)))));
+            this.btnRunNow.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(13)))), ((int)(((byte)(148)))), ((int)(((byte)(136)))));
             this.btnRunNow.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRunNow.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnRunNow.ForeColor = System.Drawing.Color.White;
@@ -139,7 +139,7 @@ namespace SmartEnergyApp
             // 
             // btnClose
             // 
-            this.btnClose.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.btnClose.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(114)))), ((int)(((byte)(128)))));
             this.btnClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnClose.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnClose.ForeColor = System.Drawing.Color.White;

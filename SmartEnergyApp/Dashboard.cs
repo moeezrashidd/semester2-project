@@ -134,6 +134,7 @@ namespace SmartEnergyApp
                     conn.Open();
 
                     // 1. Total Units Consumed for current month
+                    string currentMonthStr = DateTime.Now.ToString("yyyy-MM");
                     string unitsQuery;
                     if (selectedHouseId > 0)
                     {
@@ -141,7 +142,7 @@ namespace SmartEnergyApp
                             SELECT IFNULL(total_energy_kwh, 0) as total, IFNULL(estimated_cost, 0) as cost 
                             FROM monthly_summary 
                             WHERE user_id = @userId AND house_id = @houseId 
-                              AND DATE_FORMAT(billing_month, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')";
+                              AND DATE_FORMAT(billing_month, '%Y-%m') = @currentMonth";
                     }
                     else
                     {
@@ -149,7 +150,7 @@ namespace SmartEnergyApp
                             SELECT IFNULL(SUM(total_energy_kwh), 0) as total, IFNULL(SUM(estimated_cost), 0) as cost 
                             FROM monthly_summary 
                             WHERE user_id = @userId 
-                              AND DATE_FORMAT(billing_month, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')";
+                              AND DATE_FORMAT(billing_month, '%Y-%m') = @currentMonth";
                     }
                     
                     decimal totalUnits = 0;
@@ -158,6 +159,7 @@ namespace SmartEnergyApp
                     using (MySqlCommand cmd = new MySqlCommand(unitsQuery, conn))
                     {
                         cmd.Parameters.AddWithValue("@userId", _userId);
+                        cmd.Parameters.AddWithValue("@currentMonth", currentMonthStr);
                         if (selectedHouseId > 0)
                         {
                             cmd.Parameters.AddWithValue("@houseId", selectedHouseId);
@@ -298,7 +300,7 @@ namespace SmartEnergyApp
                                 noDataSeries.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Pie;
                                 var annotation = new System.Windows.Forms.DataVisualization.Charting.TextAnnotation();
                                 annotation.Text = "No usage data available.\nLog appliance usage to see the chart.";
-                                annotation.ForeColor = Color.FromArgb(136, 146, 176);
+                                annotation.ForeColor = Color.FromArgb(107, 114, 128);
                                 annotation.Font = new Font("Segoe UI", 11F, FontStyle.Italic);
                                 annotation.X = 25;
                                 annotation.Y = 40;

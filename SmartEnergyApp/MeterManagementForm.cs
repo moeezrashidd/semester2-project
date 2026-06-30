@@ -27,8 +27,8 @@ namespace SmartEnergyApp
 
         private void StyleControls()
         {
-            this.BackColor = Color.FromArgb(10, 25, 47);
-            this.ForeColor = Color.White;
+            this.BackColor = Color.FromArgb(244, 246, 249);
+            this.ForeColor = Color.FromArgb(31, 41, 55);
         }
 
         private void LoadMeterInfo()

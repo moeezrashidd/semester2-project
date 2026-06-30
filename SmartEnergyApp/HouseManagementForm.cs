@@ -36,9 +36,9 @@ namespace SmartEnergyApp
 
         private void StyleControls()
         {
-            this.BackColor = Color.FromArgb(10, 25, 47);
-            this.ForeColor = Color.White;
-            dgvHouses.BackgroundColor = Color.FromArgb(23, 42, 69);
+            this.BackColor = Color.FromArgb(244, 246, 249);
+            this.ForeColor = Color.FromArgb(31, 41, 55);
+            dgvHouses.BackgroundColor = Color.White;
             dgvHouses.ForeColor = Color.Black;
             dgvHouses.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
         }

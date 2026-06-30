@@ -1,11 +1,13 @@
 using System;
+using System.Configuration;
 using MySql.Data.MySqlClient;
 
 namespace SmartEnergyApp.DataAccess
 {
     public static class DBHelper
     {
-        private static readonly string ConnectionString = "Server=localhost;Port=3306;Database=smartenergy;Uid=root;Pwd=root;SslMode=None;AllowPublicKeyRetrieval=True;";
+        private static readonly string ConnectionString = ConfigurationManager.ConnectionStrings["MySqlConn"]?.ConnectionString
+            ?? "Server=mysql-ece662f-smartenergyapp-092a.j.aivencloud.com;Port=21243;Database=defaultdb;Uid=avnadmin;Pwd=AVNS_f2OLWDH0hIaxQuP6EeV;SslMode=Required;AllowPublicKeyRetrieval=True;";
 
         public static MySqlConnection GetConnection()
         {

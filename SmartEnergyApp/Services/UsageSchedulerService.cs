@@ -89,10 +89,11 @@ namespace SmartEnergyApp.Services
                 var houses = _billingRepo.GetAllHouses();
                 foreach (var house in houses)
                 {
-                    decimal totalKwh = _billingRepo.GetCurrentMonthCumulativeKwh(house.Id);
-                    var slab = _billingRepo.GetMatchingTariffSlab(totalKwh);
-                    decimal rate = slab?.RatePerUnit ?? 0;
-                    decimal estimatedCost = totalKwh * rate;
+                    decimal schedulerKwh = _billingRepo.GetCurrentMonthCumulativeKwh(house.Id);
+                    decimal manualKwh = _billingRepo.GetCurrentMonthManualCumulativeKwh(house.Id);
+                    decimal totalKwh = schedulerKwh + manualKwh;
+
+                    decimal estimatedCost = SmartEnergyApp.Utils.TariffCalculator.CalculateBill(totalKwh);
 
                     // Update monthly summary
                     _billingRepo.UpdateMonthlySummary(house.UserId, house.Id, totalKwh, estimatedCost);
@@ -161,11 +162,12 @@ namespace SmartEnergyApp.Services
                     _billingRepo.InsertDailyLog(dailyLog);
 
                     // Recalculate monthly summary for this house
-                    decimal newCumulativeKwh = _billingRepo.GetCurrentMonthCumulativeKwh(house.Id);
-                    var newSlab = _billingRepo.GetMatchingTariffSlab(newCumulativeKwh);
-                    decimal newRate = newSlab?.RatePerUnit ?? 0;
-                    decimal estimatedCost = newCumulativeKwh * newRate;
-                    _billingRepo.UpdateMonthlySummary(house.UserId, house.Id, newCumulativeKwh, estimatedCost);
+                    decimal schedulerKwh = _billingRepo.GetCurrentMonthCumulativeKwh(house.Id);
+                    decimal manualKwh = _billingRepo.GetCurrentMonthManualCumulativeKwh(house.Id);
+                    decimal totalKwh = schedulerKwh + manualKwh;
+
+                    decimal estimatedCost = SmartEnergyApp.Utils.TariffCalculator.CalculateBill(totalKwh);
+                    _billingRepo.UpdateMonthlySummary(house.UserId, house.Id, totalKwh, estimatedCost);
 
                     // Check budget
                     CheckBudgetThreshold(house, estimatedCost, house.MonthlyBudget);
@@ -294,6 +296,9 @@ namespace SmartEnergyApp.Services
                 };
 
                 _billingRepo.InsertDailyLog(dailyLog);
+
+                // Recalculate monthly summary for this house
+                _billingRepo.RecalculateHouseMonthlySummary(house.UserId, houseId);
 
                 var newCumulativeCost = _billingRepo.GetCurrentMonthCumulativeCost(houseId);
                 CheckBudgetThreshold(house, newCumulativeCost, house.MonthlyBudget);

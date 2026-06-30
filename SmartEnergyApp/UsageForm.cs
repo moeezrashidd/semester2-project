@@ -29,7 +29,7 @@ namespace SmartEnergyApp
                 using (MySqlConnection conn = DBHelper.GetConnection())
                 {
                     conn.Open();
-                    string query = "SELECT id, name, power_rating_watts FROM appliances WHERE user_id = @userId AND is_active = 1";
+                    string query = "SELECT id, name, power_rating_watts, house_id FROM appliances WHERE user_id = @userId AND is_active = 1";
                     using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@userId", _userId);
@@ -70,9 +70,10 @@ namespace SmartEnergyApp
             DateTime endTime = startTime.AddHours((double)hours);
             decimal durationMinutes = hours * 60;
 
-            // Get Wattage from combo box selected row
+            // Get Wattage and HouseId from combo box selected row
             DataRowView rowView = cmbAppliance.SelectedItem as DataRowView;
             decimal wattage = Convert.ToDecimal(rowView["power_rating_watts"]);
+            int houseId = Convert.ToInt32(rowView["house_id"]);
             decimal energyKwh = (wattage * hours) / 1000m;
 
             try
@@ -99,6 +100,11 @@ namespace SmartEnergyApp
                         cmd.ExecuteNonQuery();
                     }
                 }
+
+                // Recalculate monthly summary for this house to reflect manual logs
+                var billingRepo = new BillingRepository();
+                billingRepo.RecalculateHouseMonthlySummary(_userId, houseId);
+
                 MessageBox.Show("Usage logged successfully!");
             }
             catch (Exception ex)

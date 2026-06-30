@@ -33,7 +33,7 @@ namespace SmartEnergyApp
             // 
             // panelNavbar
             // 
-            this.panelNavbar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(56)))), ((int)(((byte)(100)))));
+            this.panelNavbar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.panelNavbar.Controls.Add(this.lblTitle);
             this.panelNavbar.Controls.Add(this.btnClose);
             this.panelNavbar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -88,7 +88,7 @@ namespace SmartEnergyApp
             // 
             this.lblAppliance.AutoSize = true;
             this.lblAppliance.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblAppliance.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(56)))), ((int)(((byte)(100)))));
+            this.lblAppliance.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.lblAppliance.Location = new System.Drawing.Point(25, 25);
             this.lblAppliance.Name = "lblAppliance";
             this.lblAppliance.Size = new System.Drawing.Size(80, 19);
@@ -109,7 +109,7 @@ namespace SmartEnergyApp
             // 
             this.lblStartTime.AutoSize = true;
             this.lblStartTime.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblStartTime.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(56)))), ((int)(((byte)(100)))));
+            this.lblStartTime.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.lblStartTime.Location = new System.Drawing.Point(25, 75);
             this.lblStartTime.Name = "lblStartTime";
             this.lblStartTime.Size = new System.Drawing.Size(82, 19);
@@ -129,7 +129,7 @@ namespace SmartEnergyApp
             // 
             this.lblHours.AutoSize = true;
             this.lblHours.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblHours.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(56)))), ((int)(((byte)(100)))));
+            this.lblHours.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.lblHours.Location = new System.Drawing.Point(25, 125);
             this.lblHours.Name = "lblHours";
             this.lblHours.Size = new System.Drawing.Size(53, 19);

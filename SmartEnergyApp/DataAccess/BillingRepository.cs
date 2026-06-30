@@ -517,6 +517,40 @@ namespace SmartEnergyApp.DataAccess
             }
         }
 
+        public decimal GetCurrentMonthManualCumulativeKwh(int houseId)
+        {
+            using (MySqlConnection conn = _db.GetConnection())
+            {
+                conn.Open();
+                var startOfMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+                var endOfMonth = startOfMonth.AddMonths(1);
+                string query = @"SELECT COALESCE(SUM(ul.energy_consumed_kwh), 0) 
+                                 FROM usage_logs ul
+                                 JOIN appliances a ON ul.appliance_id = a.id
+                                 WHERE a.house_id = @houseId 
+                                   AND ul.start_time >= @startOfMonth 
+                                   AND ul.start_time < @endOfMonth";
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@houseId", houseId);
+                    cmd.Parameters.AddWithValue("@startOfMonth", startOfMonth);
+                    cmd.Parameters.AddWithValue("@endOfMonth", endOfMonth);
+                    return Convert.ToDecimal(cmd.ExecuteScalar());
+                }
+            }
+        }
+
+        public void RecalculateHouseMonthlySummary(int userId, int houseId)
+        {
+            decimal schedulerKwh = GetCurrentMonthCumulativeKwh(houseId);
+            decimal manualKwh = GetCurrentMonthManualCumulativeKwh(houseId);
+            decimal totalKwh = schedulerKwh + manualKwh;
+
+            decimal estimatedCost = SmartEnergyApp.Utils.TariffCalculator.CalculateBill(totalKwh);
+
+            UpdateMonthlySummary(userId, houseId, totalKwh, estimatedCost);
+        }
+
         // ── Helpers ──
 
         private Appliance MapAppliance(MySqlDataReader reader)

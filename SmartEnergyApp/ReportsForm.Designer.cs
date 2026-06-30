@@ -34,7 +34,7 @@ namespace SmartEnergyApp
             // 
             // panelNavbar
             // 
-            this.panelNavbar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(56)))), ((int)(((byte)(100)))));
+            this.panelNavbar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.panelNavbar.Controls.Add(this.lblTitle);
             this.panelNavbar.Controls.Add(this.btnClose);
             this.panelNavbar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -72,7 +72,7 @@ namespace SmartEnergyApp
             // 
             this.lblMonth.AutoSize = true;
             this.lblMonth.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
-            this.lblMonth.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(56)))), ((int)(((byte)(100)))));
+            this.lblMonth.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.lblMonth.Location = new System.Drawing.Point(20, 80);
             this.lblMonth.Name = "lblMonth";
             this.lblMonth.Size = new System.Drawing.Size(116, 21);

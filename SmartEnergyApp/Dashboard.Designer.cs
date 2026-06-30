@@ -48,7 +48,7 @@ namespace SmartEnergyApp
             // 
             // btnManageAppliances
             // 
-            this.btnManageAppliances.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.btnManageAppliances.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.btnManageAppliances.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnManageAppliances.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.btnManageAppliances.ForeColor = System.Drawing.Color.White;
@@ -62,7 +62,7 @@ namespace SmartEnergyApp
             // 
             // btnLogUsage
             // 
-            this.btnLogUsage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.btnLogUsage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.btnLogUsage.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLogUsage.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.btnLogUsage.ForeColor = System.Drawing.Color.White;
@@ -76,7 +76,7 @@ namespace SmartEnergyApp
             // 
             // btnReports
             // 
-            this.btnReports.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.btnReports.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.btnReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnReports.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.btnReports.ForeColor = System.Drawing.Color.White;
@@ -90,7 +90,7 @@ namespace SmartEnergyApp
             // 
             // btnManageHouses
             // 
-            this.btnManageHouses.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.btnManageHouses.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.btnManageHouses.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnManageHouses.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.btnManageHouses.ForeColor = System.Drawing.Color.White;
@@ -104,7 +104,7 @@ namespace SmartEnergyApp
             // 
             // btnRecommendations
             // 
-            this.btnRecommendations.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.btnRecommendations.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.btnRecommendations.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRecommendations.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.btnRecommendations.ForeColor = System.Drawing.Color.White;
@@ -118,7 +118,7 @@ namespace SmartEnergyApp
             // 
             // btnSchedulerSettings
             // 
-            this.btnSchedulerSettings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.btnSchedulerSettings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.btnSchedulerSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSchedulerSettings.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.btnSchedulerSettings.ForeColor = System.Drawing.Color.White;
@@ -145,7 +145,7 @@ namespace SmartEnergyApp
             // 
             this.lblFilterHouse.AutoSize = true;
             this.lblFilterHouse.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblFilterHouse.ForeColor = System.Drawing.Color.White;
+            this.lblFilterHouse.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.lblFilterHouse.Location = new System.Drawing.Point(300, 8);
             this.lblFilterHouse.Name = "lblFilterHouse";
             this.lblFilterHouse.Size = new System.Drawing.Size(73, 15);
@@ -156,7 +156,7 @@ namespace SmartEnergyApp
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.White;
+            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             this.lblTitle.Location = new System.Drawing.Point(30, 20);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(252, 37);
@@ -165,7 +165,7 @@ namespace SmartEnergyApp
             // 
             // panelUnits
             // 
-            this.panelUnits.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.panelUnits.BackColor = System.Drawing.Color.White;
             this.panelUnits.Controls.Add(this.lblTotalUnits);
             this.panelUnits.Controls.Add(this.lblTotalUnitsTitle);
             this.panelUnits.Location = new System.Drawing.Point(37, 80);
@@ -177,7 +177,7 @@ namespace SmartEnergyApp
             // 
             this.lblTotalUnits.AutoSize = true;
             this.lblTotalUnits.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
-            this.lblTotalUnits.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(255)))), ((int)(((byte)(218)))));
+            this.lblTotalUnits.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(13)))), ((int)(((byte)(148)))), ((int)(((byte)(136)))));
             this.lblTotalUnits.Location = new System.Drawing.Point(15, 45);
             this.lblTotalUnits.Name = "lblTotalUnits";
             this.lblTotalUnits.Size = new System.Drawing.Size(98, 37);
@@ -188,7 +188,7 @@ namespace SmartEnergyApp
             // 
             this.lblTotalUnitsTitle.AutoSize = true;
             this.lblTotalUnitsTitle.Font = new System.Drawing.Font("Segoe UI", 12F);
-            this.lblTotalUnitsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(146)))), ((int)(((byte)(176)))));
+            this.lblTotalUnitsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(114)))), ((int)(((byte)(128)))));
             this.lblTotalUnitsTitle.Location = new System.Drawing.Point(15, 15);
             this.lblTotalUnitsTitle.Name = "lblTotalUnitsTitle";
             this.lblTotalUnitsTitle.Size = new System.Drawing.Size(82, 21);
@@ -197,7 +197,7 @@ namespace SmartEnergyApp
             // 
             // panelBill
             // 
-            this.panelBill.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.panelBill.BackColor = System.Drawing.Color.White;
             this.panelBill.Controls.Add(this.lblEstimatedBill);
             this.panelBill.Controls.Add(this.lblEstimatedBillTitle);
             this.panelBill.Location = new System.Drawing.Point(260, 80);
@@ -209,7 +209,7 @@ namespace SmartEnergyApp
             // 
             this.lblEstimatedBill.AutoSize = true;
             this.lblEstimatedBill.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
-            this.lblEstimatedBill.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(255)))), ((int)(((byte)(218)))));
+            this.lblEstimatedBill.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(13)))), ((int)(((byte)(148)))), ((int)(((byte)(136)))));
             this.lblEstimatedBill.Location = new System.Drawing.Point(15, 45);
             this.lblEstimatedBill.Name = "lblEstimatedBill";
             this.lblEstimatedBill.Size = new System.Drawing.Size(56, 37);
@@ -220,7 +220,7 @@ namespace SmartEnergyApp
             // 
             this.lblEstimatedBillTitle.AutoSize = true;
             this.lblEstimatedBillTitle.Font = new System.Drawing.Font("Segoe UI", 12F);
-            this.lblEstimatedBillTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(146)))), ((int)(((byte)(176)))));
+            this.lblEstimatedBillTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(114)))), ((int)(((byte)(128)))));
             this.lblEstimatedBillTitle.Location = new System.Drawing.Point(15, 15);
             this.lblEstimatedBillTitle.Name = "lblEstimatedBillTitle";
             this.lblEstimatedBillTitle.Size = new System.Drawing.Size(103, 21);
@@ -229,7 +229,7 @@ namespace SmartEnergyApp
             // 
             // panelAppliances
             // 
-            this.panelAppliances.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.panelAppliances.BackColor = System.Drawing.Color.White;
             this.panelAppliances.Controls.Add(this.lblApplianceCount);
             this.panelAppliances.Controls.Add(this.lblApplianceCountTitle);
             this.panelAppliances.Location = new System.Drawing.Point(483, 80);
@@ -242,7 +242,7 @@ namespace SmartEnergyApp
             // 
             this.lblApplianceCount.AutoSize = true;
             this.lblApplianceCount.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
-            this.lblApplianceCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(255)))), ((int)(((byte)(218)))));
+            this.lblApplianceCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(13)))), ((int)(((byte)(148)))), ((int)(((byte)(136)))));
             this.lblApplianceCount.Location = new System.Drawing.Point(15, 45);
             this.lblApplianceCount.Name = "lblApplianceCount";
             this.lblApplianceCount.Size = new System.Drawing.Size(33, 37);
@@ -253,7 +253,7 @@ namespace SmartEnergyApp
             // 
             this.lblApplianceCountTitle.AutoSize = true;
             this.lblApplianceCountTitle.Font = new System.Drawing.Font("Segoe UI", 12F);
-            this.lblApplianceCountTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(146)))), ((int)(((byte)(176)))));
+            this.lblApplianceCountTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(114)))), ((int)(((byte)(128)))));
             this.lblApplianceCountTitle.Location = new System.Drawing.Point(15, 15);
             this.lblApplianceCountTitle.Name = "lblApplianceCountTitle";
             this.lblApplianceCountTitle.Size = new System.Drawing.Size(85, 21);
@@ -264,7 +264,7 @@ namespace SmartEnergyApp
             // 
             this.lblLastUpdated.AutoSize = true;
             this.lblLastUpdated.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.lblLastUpdated.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(146)))), ((int)(((byte)(176)))));
+            this.lblLastUpdated.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(114)))), ((int)(((byte)(128)))));
             this.lblLastUpdated.Location = new System.Drawing.Point(540, 35);
             this.lblLastUpdated.Name = "lblLastUpdated";
             this.lblLastUpdated.Size = new System.Drawing.Size(140, 19);
@@ -298,12 +298,12 @@ namespace SmartEnergyApp
             // 
             // chartAppliances
             // 
-            this.chartAppliances.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
-            chartArea1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
+            this.chartAppliances.BackColor = System.Drawing.Color.White;
+            chartArea1.BackColor = System.Drawing.Color.White;
             chartArea1.Name = "ChartArea1";
             this.chartAppliances.ChartAreas.Add(chartArea1);
-            legend1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(69)))));
-            legend1.ForeColor = System.Drawing.Color.White;
+            legend1.BackColor = System.Drawing.Color.White;
+            legend1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
             legend1.Name = "Legend1";
             this.chartAppliances.Legends.Add(legend1);
             this.chartAppliances.Location = new System.Drawing.Point(38, 235);
@@ -322,7 +322,7 @@ namespace SmartEnergyApp
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(25)))), ((int)(((byte)(47)))));
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             this.ClientSize = new System.Drawing.Size(1273, 580);
             this.Controls.Add(this.lblFilterHouse);
             this.Controls.Add(this.cmbHouseFilter);
