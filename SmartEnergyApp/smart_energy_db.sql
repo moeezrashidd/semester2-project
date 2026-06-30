@@ -272,7 +272,9 @@ INSERT INTO appliance_categories (category_name) VALUES
 
 -- Insert 1 Test User
 INSERT INTO users (username, password_hash, email) VALUES
-('testuser', 'hashed_password_placeholder', 'testuser@example.com');
+('testuser', 'hashed_password_placehog', 'testuser@example.com');
+
+
 
 -- Insert 1 Sample House
 INSERT INTO houses (user_id, house_name, meter_number, address, tariff_type_id, monthly_budget, scheduler_mode) VALUES
@@ -289,6 +291,7 @@ INSERT INTO appliances (user_id, house_id, category_id, name, type, power_rating
 (1, 1, 2, 'Master Bedroom Heater', 'Heater', 2000.00, 4.00),
 (1, 1, 3, 'LED TV 55 Inch', 'Television', 120.00, 6.00),
 (1, 1, 5, 'Washing Machine', 'Washer', 800.00, 1.50);
+
 
 -- Insert sample predictions
 INSERT INTO predictions (user_id, house_id, predicted_month, predicted_units, predicted_amount, confidence) VALUES
@@ -312,6 +315,7 @@ INSERT INTO daily_logs (user_id, house_id, meter_id, log_date, kwh_consumed, tot
 (1, 1, 1, '2026-06-02', 15.30, 153.00),
 (1, 1, 1, '2026-06-03', 10.80, 108.00);
 
+select * from appliances
 -- Insert sample budget alerts
 INSERT INTO budget_alerts (user_id, house_id, cumulative_cost, budget_threshold, percent_used, is_triggered, triggered_at) VALUES
 (1, 1, 250.00, 500.00, 50.00, 0, '2026-06-01 10:00:00'),
